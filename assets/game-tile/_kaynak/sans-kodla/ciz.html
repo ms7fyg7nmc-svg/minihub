@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Şans oyunlarının hub kareleri — kodla çiz</title>
+<!--
+  NEDEN KODLA, SCENARIO ILE DEGIL
+
+  Bu klasorun kendi kurali (README.md): "kare oyunun KENDI parcalarini
+  gosterir." Ilk tur kareler turun klisesinden uretilmis ve yanlis
+  olmustu. tripletile-v2 bu yuzden uretilmedi, KODLA cizildi (0 CU).
+
+  Sansli Civiler ve Kamikaze'nin tamami zaten tuvale koda ciziliyor;
+  yani oyunun "kendi parcalari" burada hazir duruyor. Bir modele
+  "plinko tahtasi ciz" demek, elimizde gercegi varken bir benzetmesini
+  satin almak olurdu - ustelik her yeniden uretimde baska cikardi.
+
+  Renkler ve carpanlar oyunun KENDI dosyalarindan geliyor (oran.js).
+  Carpan tablosu degisirse kare de degisir; kimse iki yerde
+  guncellemek zorunda kalmaz.
+
+  KULLANIM
+    1. Yerel sunucuyu ac, bu sayfaya git.
+    2. Kareler ciziliyor; "Indir" dugmeleri PNG veriyor.
+    3. PNG -> webp: python3 -c "from PIL import Image; ..."
+       (ya da Claude'un kullandigi donustur.py)
+-->
+<style>
+  body { background: #0f1117; color: #cfd4e8; font: 14px system-ui; padding: 24px; }
+  .satir { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .kutu { text-align: center; }
+  canvas { border-radius: 18px; display: block; }
+  .kucuk { margin-top: 10px; image-rendering: auto; }
+  button { margin-top: 10px; padding: 8px 14px; border-radius: 10px; border: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Şans oyunlarının hub kareleri</h1>
+<p>Her kare 512×512. Altındaki küçük kopya <b>46 piksel</b> — hub’da
+   gerçekte bu boyutta görünüyor. Karar o küçük kopyaya bakarak verilir.</p>
+<div class="satir" id="alan"></div>
+
+<script type="module">
+import { CARPAN, SATIR } from '../../../../games/civi/oran.js';
+
+const BOY = 512;
+
+/* ---------- ortak yardimcilar (oyunlarin cizim diliyle ayni) ---------- */
+
+const ISIK = { x: -0.32, y: -0.36 };
+
+function yuvarlakKutu(c, x, y, g, y2, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + g, y, x + g, y + y2, r);
+  c.arcTo(x + g, y + y2, x, y + y2, r);
+  c.arcTo(x, y + y2, x, y, r);
+  c.arcTo(x, y, x + g, y, r);
+  c.closePath();
+}
+
+function acikla(hex, oran) {
+  const n = parseInt(hex.slice(1), 16);
+  const k = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const y = oran >= 0 ? v + (255 - v) * oran : v * (1 + oran);
+    return Math.max(0, Math.min(255, Math.round(y)));
+  });
+  return `rgb(${k[0]},${k[1]},${k[2]})`;
+}
+
+function altinTop(c, x, y, r) {
+  const hale = c.createRadialGradient(x, y, r * 0.6, x, y, r * 2.6);
+  hale.addColorStop(0, 'rgba(255, 196, 80, 0.45)');
+  hale.addColorStop(1, 'rgba(255, 196, 80, 0)');
+  c.fillStyle = hale;
+  c.beginPath(); c.arc(x, y, r * 2.6, 0, Math.PI * 2); c.fill();
+
+  const g = c.createRadialGradient(x + ISIK.x * r, y + ISIK.y * r, r * 0.1, x, y, r);
+  g.addColorStop(0, '#fffbe8');
+  g.addColorStop(0.35, '#ffd977');
+  g.addColorStop(0.78, '#f0a92f');
+  g.addColorStop(1, '#a86a12');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+
+  c.fillStyle = 'rgba(255,255,255,0.85)';
+  c.beginPath();
+  c.ellipse(x + ISIK.x * r * 1.1, y + ISIK.y * r * 1.1, r * 0.26, r * 0.18, -0.7, 0, Math.PI * 2);
+  c.fill();
+}
+
+/* ---------- 1. SANSLI CIVILER ----------
+
+   46 pikselde okunan sey: ALTIN TOP + renkli kova seridi. O yuzden
+   tahtanin tamami degil, ALT UCU aliniyor - dort sira civi, bes kova
+   ve dusmekte olan top. Butun tahtayi sigdirmak 46 pikselde gri bir
+   ucgen lekesi veriyordu. */
+function civiKaresi(c) {
+  /* Zemin. Oyunun kendi zemininden DAHA ACIK ve daha sicak: hub
+     izgarasinda yan yana duran kareler (Yilan, Coin Drop, Seker)
+     doygun ve parlak; oyunun kendi koyu zemini oraya konunca kare
+     "sonmus" duruyordu - gercek boyutta izgaraya bakinca goruldu. */
+  const z = c.createLinearGradient(0, 0, 0, BOY);
+  z.addColorStop(0, '#3a2b4e');
+  z.addColorStop(0.55, '#2a2140');
+  z.addColorStop(1, '#19162c');
+  c.fillStyle = z;
+  c.fillRect(0, 0, BOY, BOY);
+
+  const sicak = c.createRadialGradient(BOY / 2, BOY * 0.86, 0, BOY / 2, BOY * 0.86, BOY * 0.8);
+  sicak.addColorStop(0, 'rgba(255, 190, 80, 0.34)');
+  sicak.addColorStop(1, 'rgba(255, 190, 80, 0)');
+  c.fillStyle = sicak;
+  c.fillRect(0, 0, BOY, BOY);
+
+  /* UC kova: 46 pikselde bes kova ince renk serisine donuyordu.
+     Uc kalin blok hem renk hem bicim olarak okunuyor. */
+  const secim = [2, 6, 10];
+  const RENK = ['#ffab2e', '#3f8fd4', '#ffab2e'];
+  const kg = BOY / 3.25;
+  const ky = BOY * 0.30;
+  const kovaUst = BOY - ky - BOY * 0.055;
+  const solPay = (BOY - secim.length * kg) / 2;
+
+  /* Civiler: alti tane, iri. Topun iki yaninda ve altinda. */
+  const cr = BOY * 0.048;
+  const civiler = [
+    [BOY * 0.22, BOY * 0.17], [BOY * 0.78, BOY * 0.17],
+    [BOY * 0.12, BOY * 0.41], [BOY * 0.50, BOY * 0.41], [BOY * 0.88, BOY * 0.41],
+  ];
+  for (const [x, y] of civiler) {
+    const hale = c.createRadialGradient(x, y, cr * 0.5, x, y, cr * 2.8);
+    hale.addColorStop(0, 'rgba(255,245,215,0.34)');
+    hale.addColorStop(1, 'rgba(255,245,215,0)');
+    c.fillStyle = hale;
+    c.beginPath(); c.arc(x, y, cr * 2.8, 0, Math.PI * 2); c.fill();
+
+    const g = c.createRadialGradient(x + ISIK.x * cr, y + ISIK.y * cr, cr * 0.15, x, y, cr);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.55, '#e4e8f5');
+    g.addColorStop(1, '#8e94ad');
+    c.fillStyle = g;
+    c.beginPath(); c.arc(x, y, cr, 0, Math.PI * 2); c.fill();
+  }
+
+  /* Kovalar */
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  for (let k = 0; k < secim.length; k++) {
+    const x = solPay + k * kg + 4;
+    const g = kg - 8;
+    const renk = RENK[k];
+
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.6)';
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 6;
+    const dolgu = c.createLinearGradient(0, kovaUst, 0, kovaUst + ky);
+    dolgu.addColorStop(0, acikla(renk, 0.3));
+    dolgu.addColorStop(0.5, renk);
+    dolgu.addColorStop(1, acikla(renk, -0.3));
+    c.fillStyle = dolgu;
+    yuvarlakKutu(c, x, kovaUst, g, ky, 18);
+    c.fill();
+    c.restore();
+
+    const cam = c.createLinearGradient(0, kovaUst, 0, kovaUst + ky * 0.45);
+    cam.addColorStop(0, 'rgba(255,255,255,0.5)');
+    cam.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = cam;
+    yuvarlakKutu(c, x + 4, kovaUst + 4, g - 8, ky * 0.45, 15);
+    c.fill();
+
+    const koyu = k === 1;
+    const ham = CARPAN[secim[k]];
+    const metin = (Number.isInteger(ham) ? String(ham) : String(ham).replace('.', ',')) + '×';
+    c.font = `800 ${BOY * 0.095}px system-ui, -apple-system, sans-serif`;
+    c.fillStyle = koyu ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.32)';
+    c.fillText(metin, x + g / 2, kovaUst + ky / 2 + 3);
+    c.fillStyle = koyu ? '#ffffff' : '#2a1608';
+    c.fillText(metin, x + g / 2, kovaUst + ky / 2);
+  }
+
+  /* Dusmekte olan top: karenin kahramani, tek en buyuk oge. */
+  altinTop(c, BOY / 2, BOY * 0.20, BOY * 0.125);
+}
+
+/* ---------- 2. KAMIKAZE ----------
+
+   46 pikselde okunan sey: tirmanan ALTIN EGRI ve ucundaki BEYAZ UCAK.
+   Gun batimi zemini oyundakinin aynisi. */
+function kamikazeKaresi(c) {
+  const g = c.createLinearGradient(0, 0, 0, BOY);
+  g.addColorStop(0, '#161c3e');
+  g.addColorStop(0.55, '#262a56');
+  g.addColorStop(1, '#5c3c60');
+  c.fillStyle = g;
+  c.fillRect(0, 0, BOY, BOY);
+
+  const ufuk = c.createRadialGradient(BOY * 0.16, BOY * 0.95, 0, BOY * 0.16, BOY * 0.95, BOY * 0.75);
+  ufuk.addColorStop(0, 'rgba(255,152,86,0.50)');
+  ufuk.addColorStop(0.45, 'rgba(214,96,128,0.22)');
+  ufuk.addColorStop(1, 'rgba(214,96,128,0)');
+  c.fillStyle = ufuk;
+  c.fillRect(0, 0, BOY, BOY);
+
+  /* Yildizlar: tohumlu degil, ama kare bir kez uretiliyor. */
+  c.fillStyle = '#ffffff';
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random() * BOY;
+    const y = Math.random() * BOY * 0.55;
+    c.globalAlpha = 0.15 + Math.random() * 0.45;
+    c.beginPath(); c.arc(x, y, 1 + Math.random() * 1.8, 0, Math.PI * 2); c.fill();
+  }
+  c.globalAlpha = 1;
+
+  /* Bulut bandi */
+  for (let i = 0; i < 5; i++) {
+    const x = Math.random() * BOY;
+    const y = BOY * (0.5 + Math.random() * 0.4);
+    const r = BOY * (0.16 + Math.random() * 0.18);
+    const gr = c.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(216,226,255,0.08)');
+    gr.addColorStop(1, 'rgba(216,226,255,0)');
+    c.fillStyle = gr;
+    c.beginPath(); c.ellipse(x, y, r, r * 0.26, 0, 0, Math.PI * 2); c.fill();
+  }
+
+  /* Yer cizgisi */
+  const yer = BOY * 0.9;
+  const z = c.createLinearGradient(0, yer, 0, BOY);
+  z.addColorStop(0, 'rgba(0,0,0,0.22)');
+  z.addColorStop(1, 'rgba(0,0,0,0.55)');
+  c.fillStyle = z;
+  c.fillRect(0, yer, BOY, BOY - yer);
+
+  /* Egri: oyunun ucakYeri() egrisiyle ayni bicim (iki eksende de
+     doyuma giden ussel), yalnizca kare oranina olceklenmis. */
+  const nokta = [];
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60 * 13;
+    nokta.push({
+      x: BOY * 0.10 + BOY * 0.74 * (1 - Math.exp(-t / 5.5)),
+      y: BOY * 0.90 - BOY * 0.72 * (1 - Math.exp(-t / 7.5)),
+    });
+  }
+
+  c.beginPath();
+  c.moveTo(nokta[0].x, yer);
+  for (const p of nokta) c.lineTo(p.x, p.y);
+  c.lineTo(nokta[nokta.length - 1].x, yer);
+  c.closePath();
+  const alan = c.createLinearGradient(0, BOY * 0.15, 0, yer);
+  alan.addColorStop(0, 'rgba(255,180,63,0.38)');
+  alan.addColorStop(1, 'rgba(255,180,63,0)');
+  c.fillStyle = alan;
+  c.fill();
+
+  const son = nokta[nokta.length - 1];
+  const cizgi = c.createLinearGradient(nokta[0].x, nokta[0].y, son.x, son.y);
+  cizgi.addColorStop(0, '#ffb43f');
+  cizgi.addColorStop(1, '#ffe9a8');
+  c.save();
+  c.shadowColor = 'rgba(255,180,63,0.8)';
+  c.shadowBlur = 24;
+  c.strokeStyle = cizgi;
+  c.lineWidth = BOY * 0.028;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(nokta[0].x, nokta[0].y);
+  for (const p of nokta) c.lineTo(p.x, p.y);
+  c.stroke();
+  c.restore();
+
+  /* Ucak: oyundakiyle ayni iki yuzlu kagit ucak. */
+  const onceki = nokta[nokta.length - 7];
+  const aci = Math.atan2(son.y - onceki.y, son.x - onceki.x);
+  const b = BOY * 0.115;
+  c.save();
+  c.translate(son.x, son.y);
+  c.rotate(aci);
+  c.shadowColor = 'rgba(0,0,0,0.5)';
+  c.shadowBlur = 16;
+  c.shadowOffsetY = 4;
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.moveTo(b, 0); c.lineTo(-b * 0.8, -b * 0.62); c.lineTo(-b * 0.34, 0);
+  c.closePath(); c.fill();
+  c.shadowColor = 'transparent';
+  c.fillStyle = '#b9c2d9';
+  c.beginPath();
+  c.moveTo(b, 0); c.lineTo(-b * 0.34, 0); c.lineTo(-b * 0.8, b * 0.62);
+  c.closePath(); c.fill();
+  c.restore();
+}
+
+/* ---------- sayfa ---------- */
+
+const ISLER = [
+  { ad: 'civi', ciz: civiKaresi },
+  { ad: 'kamikaze', ciz: kamikazeKaresi },
+];
+
+const alanEl = document.getElementById('alan');
+window.KARELER = {};
+
+for (const is of ISLER) {
+  const cv = document.createElement('canvas');
+  cv.width = BOY; cv.height = BOY;
+  cv.style.width = '256px'; cv.style.height = '256px';
+  is.ciz(cv.getContext('2d'));
+
+  const kucuk = document.createElement('canvas');
+  kucuk.width = 46; kucuk.height = 46;
+  kucuk.style.width = '46px'; kucuk.style.height = '46px';
+  kucuk.className = 'kucuk';
+  kucuk.getContext('2d').drawImage(cv, 0, 0, 46, 46);
+
+  const kutu = document.createElement('div');
+  kutu.className = 'kutu';
+  const baslik = document.createElement('div');
+  baslik.textContent = is.ad;
+  kutu.append(baslik, cv, kucuk);
+
+  const dugme = document.createElement('button');
+  dugme.textContent = 'İndir';
+  dugme.onclick = () => {
+    const a = document.createElement('a');
+    a.download = is.ad + '.png';
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  };
+  kutu.append(dugme);
+  alanEl.append(kutu);
+
+  window.KARELER[is.ad] = () => cv.toDataURL('image/png');
+}
+</script>
+</body>
+</html>

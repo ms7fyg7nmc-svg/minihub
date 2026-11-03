@@ -1,0 +1,137 @@
+/* Sansli Civiler: top civilerin arasindan dusuyor.
+   Sahne tek bir <canvas>; civiler, kovalar ve top orada ciziliyor.
+   CSS yalnizca cerceveyi, bahis seridini ve son turlar seridini veriyor. */
+
+.board-wrap { position: relative; }
+
+.civi-stage {
+  position: relative;
+  width: 100%;
+  /* Sahne 3:4 dikey. Yukseklik genislikten tureyecegi icin ust sinir
+     GENISLIGE konuyor: baslik + serit + ipucu + bahis + butonlar
+     yaklasik 360px yer tutuyor. */
+  max-width: min(100%, max(180px, calc((var(--app-h, 100dvh) - 360px) * 0.75)));
+  margin: 0 auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 20px;
+  overflow: hidden;
+  /* Dort katman: kovalardan yukselen sicak yansima, tepeden inen
+     soguk isik, govde gecisi ve kenarlari koyultan vinyet. Vinyet
+     onemli - onsuz zemin duz bir dikdortgen gibi duruyor ve
+     ortadaki civiler one cikmiyor. */
+  background:
+    radial-gradient(90% 38% at 50% 104%, rgba(245, 185, 66, 0.20), transparent 72%),
+    radial-gradient(120% 55% at 50% -6%, rgba(130, 160, 255, 0.12), transparent 62%),
+    radial-gradient(130% 110% at 50% 50%, transparent 46%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, #1b1f2e 0%, #11131d 56%, #080910 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -24px 40px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+  user-select: none;
+}
+
+.civi-stage canvas { display: block; width: 100%; height: 100%; }
+
+/* --- Son turlar seridi ---
+   Bilgi amacli: oyuncu dagilimi kendi gorsun. Hicbir sey ongormuyor;
+   her tur bagimsiz 12 yazi-tura. */
+.sans-serit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gecmis {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+  min-height: 24px;
+}
+
+.gec {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+
+.gec.orta { color: #cfd4e8; border-color: rgba(255, 255, 255, 0.16); }
+
+.gec.buyuk {
+  color: #20130a;
+  background: var(--gold, #f5b942);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Durustluk aciklamasini acan kucuk dugme. Oyuncunun "bu hileli mi"
+   sorusuna oyunun icinden cevap: 12 yazi-tura, onceden secim yok. */
+.fair-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* --- Bahis seridi --- */
+.bahis-satir {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bahis-etiket {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+  flex: none;
+}
+
+.bets {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+
+.bet {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.bet.secili {
+  background: var(--gold, #f5b942);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #20130a;
+}
+
+/* Fisi yetmeyen bahis soluk duruyor ama TIKLANABILIR kaliyor: oyuncu
+   secebilsin, "bu ne kadar" diye gorebilsin. Engel "Birak" dugmesinde. */
+.bet.yetersiz { opacity: 0.42; }
+.bet.yetersiz.secili { opacity: 0.7; }
+
+/* Kasa kutusu baslikta altin renk: fis $MH degil, karismasin. */
+.fis-box strong { color: var(--gold-yazi, #f5b942); }

@@ -1,28 +1,28 @@
-import { initTelegram, haptic, showBackButton, backToHubOnResume, getUser } from '../../js/tg.js?v305';
-import { registerTexts, t, applyStaticTexts, locale } from '../../js/i18n-hook.js?v305';
+import { initTelegram, haptic, showBackButton, backToHubOnResume, getUser } from '../../js/tg.js?v310';
+import { registerTexts, t, applyStaticTexts, locale } from '../../js/i18n-hook.js?v310';
 
-import { CONFIG, gorselSeviye } from './config.js?v305';
-import { bakimdaMi } from '../../js/store.js?v305';
+import { CONFIG, gorselSeviye } from './config.js?v310';
+import { bakimdaMi } from '../../js/store.js?v310';
 import { oyuncuyuYukle, oyuncuyuKaydet, aktifEjderha, yuvaAcikMi, bugun,
          ejderhaEkle, EN_COK_YUVA,
-         izgarayiGenislet, genislemeHakki } from './model.js?v305';
-import { dragonSvg, dragonAssetUrls } from './art.js?v305';
-import { turCek, turYolu, turBul } from './turler.js?v305';
-import { BASARIM_ACIK, durum as basarimDurum } from './basarimlar.js?v305';
-import { taniBaslat, iz } from '../../js/tani.js?v305';
-import { ucur, zipla, sayacAkit, belir } from './canlandir.js?v305';
+         izgarayiGenislet, genislemeHakki } from './model.js?v310';
+import { dragonSvg, dragonAssetUrls } from './art.js?v310';
+import { turCek, turYolu, turBul } from './turler.js?v310';
+import { BASARIM_ACIK, durum as basarimDurum } from './basarimlar.js?v310';
+import { taniBaslat, iz } from '../../js/tani.js?v310';
+import { ucur, zipla, sayacAkit, belir } from './canlandir.js?v310';
 import { KADEMELER, kademeGorevleri, kademeAcikMi, gorevAcikMi, aktifGorev,
-         kademeIlerleme, tumGorevler, KADEME_GOREV_SAYISI } from './gorevler.js?v305';
-import { gorevOlay, promoKutuAl, sahipMiyim } from '../../js/store.js?v305';
-import { siparisleriTamamla, siparisDurumu, siparisiAl, siparisiDegistir } from './siparis.js?v305';
+         kademeIlerleme, tumGorevler, KADEME_GOREV_SAYISI } from './gorevler.js?v310';
+import { gorevOlay, promoKutuAl, sahipMiyim } from '../../js/store.js?v310';
+import { siparisleriTamamla, siparisDurumu, siparisiAl, siparisiDegistir } from './siparis.js?v310';
 import { createBoard, nesneKoy, bosHucreVarMi, gorselYolu, onYukleListesi, kapDurumu, kapMi, sureKisa,
-         kilitliMi, nesneMi } from './grid.js?v305';
+         kilitliMi, nesneMi } from './grid.js?v310';
 import { YUMURTA, EN_UST_YUMURTA, BESLEME_PENCERESI, SIRA_GOSTERILEN,
          GUNLUK_ODULLER, yemMaliyeti, seviyeIcinBesleme,
          toplamaSonucu, sandikDegeri, sandikAraligi, ustBasamakMi, atlamaFiyati, kapSuresi,
          beslemeYumurtaSeviyesi, yumurtaAraligi, yuvaFiyati,
-         BESLEME_YUMURTA_PERIYODU, ejderhaSansi } from './ekonomi.js?v305';
-import { createTutorial, pozListesi } from './tutorial.js?v305';
+         BESLEME_YUMURTA_PERIYODU, ejderhaSansi } from './ekonomi.js?v310';
+import { createTutorial, pozListesi } from './tutorial.js?v310';
 
 const GAME_ID = 'dragon';
 
@@ -378,7 +378,7 @@ let generatorKurulu = false;
 async function generatorAc() {
   if (generatorKurulu) return;
   generatorKurulu = true;
-  const { generatorKur } = await import('./generator.js?v305');
+  const { generatorKur } = await import('./generator.js?v310');
   await generatorKur($('gen-kok'));
 }
 

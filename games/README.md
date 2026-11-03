@@ -41,3 +41,37 @@ Aynı anda iki şey daha değişti:
    `bot/test-guvenlik.mjs`'teki testi geri al.
 4. `node surum-damgala.mjs <n>` — klasör artık damgalanır.
 5. Ön yüz `git push`, arka uç `npx wrangler deploy`. İkisi ayrı.
+
+## Şans oyunları (3 Kasım 2026)
+
+`civi` (Şanslı Çiviler) ve `kamikaze`, hub'ın diğer oyunlarından **iki
+noktada** ayrılıyor:
+
+**1. $MH ödemiyorlar.** Kendi fişleriyle oynanıyorlar (`js/fis.js`).
+Fiş yalnızca o cihazda durur, sunucuya hiç gitmez, $MH'ye çevrilmez ve
+bitince bedava yenilenir. Sebebi ANAYASA: sansa bağlı bir oyunu gerçek
+bakiyeye bağlamak "gerçek para karşılığı şans kutusu" kapısını aralar,
+ayrıca saf şansa dayalı bir oyun sunucudan puan basarsa oyuncu sınırsız
+tur atıp beklenen değeri toplar. Bu yüzden `bot/worker.js` içindeki
+`GECERLI_OYUNLAR` ve `OYUN_ODEME` listelerine **eklenmediler** — yani
+arka uca hiç dokunulmadı, `wrangler deploy` gerekmiyor.
+
+**2. Rekor göstermiyorlar** (`noBest: true`). Rekor becerinin ölçüsü;
+şansta "en iyi skor" yalnızca o gün kimin şansının yaver gittiğini
+söyler. Oyunun kendi içinde "en büyük kazanç" duruyor, hub karesine
+çıkmıyor.
+
+### Oranlar nerede
+
+Her iki oyunun şans matematiği kendi `oran.js` dosyasında ve o dosya
+tarayıcıya ait hiçbir şeye dokunmuyor. Kök dizindeki denetçi oradan
+okuyor:
+
+```
+node test-sans.mjs
+```
+
+Denetçi hem tam matematiği hem yüz binlerce turluk benzetimi
+çalıştırıp kasa payını doğruluyor. **Çarpanları değiştiren herkes bunu
+çalıştırmalı** — ejderha oyunundaki `kur.js` + `test-kur.mjs` ikilisiyle
+aynı düzen.

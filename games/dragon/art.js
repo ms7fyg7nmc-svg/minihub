@@ -1,7 +1,7 @@
 
-import { palet } from './data.js?v305';
-import { CONFIG, growthRatio } from './config.js?v305';
-import { TURLER, turYolu, turBul } from './turler.js?v305';
+import { palet } from './data.js?v310';
+import { CONFIG, growthRatio } from './config.js?v310';
+import { TURLER, turYolu, turBul } from './turler.js?v310';
 
 export { TURLER };
 

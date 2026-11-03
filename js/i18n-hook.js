@@ -1,6 +1,6 @@
 
-import { initLang, t as coreT, getLang } from './i18n.js?v305';
-export { locale } from './i18n.js?v305';
+import { initLang, t as coreT, getLang } from './i18n.js?v310';
+export { locale } from './i18n.js?v310';
 
 let gameId = '';
 let fallbackTexts = {};

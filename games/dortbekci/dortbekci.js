@@ -1,15 +1,15 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v305';
-import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v305';
-import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v305';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v305';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v305';
-import { HARITA, EN, BOY, TUNEL_SATIR } from './labirent.mjs?v305';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
+import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v310';
+import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v310';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v310';
+import { HARITA, EN, BOY, TUNEL_SATIR } from './labirent.mjs?v310';
 /* Hareket ve yapay zeka AYRI dosyada: bu ortamda tarayicida dogru
    olculemiyor (requestAnimationFrame saniyede 1 kez donuyor), bu
    yuzden tarayicisiz sabit adimli test ediliyor (test-dortbekci.mjs).
    Kopyasi burada TUTULMUYOR - tek kaynak logic.mjs. */
-import { YONLER, sar, gecilir, ilerlet, bekciYonSec } from './logic.mjs?v305';
+import { YONLER, sar, gecilir, ilerlet, bekciYonSec } from './logic.mjs?v310';
 
 const GAME_ID = 'dortbekci';
 const POINTS_DIVISOR = 30;

@@ -1,0 +1,150 @@
+/* Kamikaze: ucak tirmaniyor, carpan buyuyor, bir yerde dusuyor.
+   Sahne tek bir <canvas> - gokyuzu, egri, ucak ve carpan orada.
+   Serit ve dugmeler Sansli Civiler'le ayni bicimde (games/civi/civi.css);
+   iki oyun arasinda gecen oyuncu arayuzu yeniden ogrenmesin. */
+
+.board-wrap { position: relative; }
+
+.kam-stage {
+  position: relative;
+  width: 100%;
+  /* Sahne 4:5. Ilk olcu 4:3 YATAYDI cunku egri saga tirmaniyor ve
+     genislik istiyor; ama telefonda (375x812) sahne 375x281 kalip
+     ortada kuculuyor, altinda ve ustunde ~200px bos yer duruyordu.
+     Dikey oran o bosluğu oyuna veriyor.
+
+     Ust sinir GENISLIGE konuyor: baslik + serit + ipucu + bahis +
+     butonlar yaklasik 330px tutuyor, kalan yukseklik 0,8 ile
+     carpilinca bu orandaki genislik cikiyor. Kisa ekranda sahne
+     kuculup tasmiyor. */
+  max-width: min(100%, max(180px, calc((var(--app-h, 100dvh) - 330px) * 0.8)));
+  margin: 0 auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+  overflow: hidden;
+  /* Zemini canvas boyuyor; buradaki renk yalnizca yuklenirken
+     goruluyor. Govde golgesi ve ust kenar isigi CSS'te kaliyor:
+     canvas'in icine cizilse cerceveyle hizalanmasi gerekirdi. */
+  background: #121628;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  touch-action: none;
+  user-select: none;
+}
+
+.kam-stage canvas { display: block; width: 100%; height: 100%; }
+
+/* --- Son turlar seridi --- */
+.sans-serit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gecmis {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+  min-height: 24px;
+}
+
+.gec {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ff9c8d;
+}
+
+.gec.orta { color: #cfd4e8; border-color: rgba(255, 255, 255, 0.16); }
+
+.gec.buyuk {
+  color: #20130a;
+  background: var(--gold, #f5b942);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.fair-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* --- Bahis seridi --- */
+.bahis-satir {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bahis-etiket {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+  flex: none;
+}
+
+.bets { display: flex; gap: 6px; flex: 1; }
+
+.bet {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.bet.secili {
+  background: var(--gold, #f5b942);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #20130a;
+}
+
+.bet.yetersiz { opacity: 0.42; }
+.bet.yetersiz.secili { opacity: 0.7; }
+
+/* Ucus sirasinda bahis degismiyor; dugmeler bunu gostersin. */
+.bet.kilit { opacity: 0.35; cursor: default; }
+.bet.kilit.secili { opacity: 0.6; }
+
+/* "Cek" dugmesi: havadayken yesil ve genis. Oyuncunun o anda tek isi
+   buna basmak; rengin degismesi o ani isaretliyor. */
+#main-btn { flex: 1; }
+
+#main-btn.cekme {
+  background: #2fb673;
+  color: #06210f;
+  animation: kam-nabiz 1.1s ease-in-out infinite;
+}
+
+@keyframes kam-nabiz {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(47, 182, 115, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(47, 182, 115, 0.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #main-btn.cekme { animation: none; }
+}
+
+.fis-box strong { color: var(--gold-yazi, #f5b942); }

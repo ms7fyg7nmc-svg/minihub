@@ -1,12 +1,12 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v305';
-import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v305';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v305';
-import { soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v305';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
+import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v310';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v310';
+import { soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
 /* Sesler artik sentezlenmis degil, Dragon Island ornekleri (bkz. ses.js).
    Ses dugmesi ayni sessizlik anahtarini kullandigi icin degismedi. */
-import { SFX } from './ses.js?v305';
-import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v305';
+import { SFX } from './ses.js?v310';
+import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v310';
 
 const GAME_ID = 'coindrop';
 

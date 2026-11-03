@@ -1,5 +1,5 @@
 
-import { t } from './i18n.js?v305';
+import { t } from './i18n.js?v310';
 
 export const tg = window.Telegram?.WebApp ?? null;
 

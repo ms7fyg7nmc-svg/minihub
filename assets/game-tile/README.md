@@ -87,3 +87,23 @@ Dosya adında `-v2` var: görseller sürüm damgası almıyor, eski isimle
 vurgu, karonun rengini silip neredeyse şeffaf bir delik bırakıyor —
 yani aydınlatması gereken şey karartıyor. Doğrusu: ayrı katmana çizip
 `alpha_composite` ile bindirmek (`ciz.py` içindeki `kat()`).
+
+## civi.webp ve kamikaze.webp (3 Kasım 2026) — kodla çizildi
+
+Şanslı Çiviler ve Kamikaze'nin tamamı zaten tuvale **kodla** çiziliyor;
+yani bu klasörün kuralının istediği "oyunun kendi parçaları" elimizde
+hazır duruyordu. Bir modele "plinko tahtası çiz" demek, gerçeği
+elimizdeyken bir benzetmesini satın almak olurdu — üstelik her yeniden
+üretimde başka çıkardı.
+
+Çizici: `_kaynak/sans-kodla/ciz.html` (0 CU). Yerel sunucuda açılır,
+iki kareyi 512×512 çizer ve altlarında **46 pikselik** kopyalarını
+gösterir. Karar o küçük kopyaya bakarak verilir.
+
+Çarpanlar oyunun kendi `games/civi/oran.js` dosyasından okunuyor;
+çarpan tablosu değişirse kare de değişir.
+
+**İlk deneme küçük boyutta kaldı:** çiviler dört sıra ve küçükken kare
+46 pikselde "pırıltı serpintisi" gibi duruyordu. İki sıra iri çivi ve
+tek büyük altın top okunur hale getirdi. Az ve iri öğe küçük boyutta
+her zaman daha iyi okunuyor.

@@ -59,9 +59,16 @@ for (const yol of dosyalariTara('.', ['.html'])) {
    oyuncuya ulasmaz. */
 for (const yol of dosyalariTara('.', ['.js', '.mjs'])) {
   const eski = readFileSync(yol, 'utf8');
-  /* IKI KALIP birden: statik `from './x.js?v305'` ve DINAMIK `import('./x.js?v305')`.
+  /* IKI KALIP birden: statik `from './x.js?vNN'` ve DINAMIK `import('./x.js?vNN')`.
+
+     Ornekler ?vNN yaziyor, gercek bir numara DEGIL: asagidaki iki
+     replace bu dosyayi da tariyor ve gercek numara yazilsa kendi
+     aciklamasini her surumde yeniden yaziyordu (v305 -> v306 -> ...).
+     Her yayinda anlamsiz bir git farki cikiyordu. ?vNN kalibi
+     `(\?v\d+)?(['"])` ile eslesmiyor, o yuzden sabit kaliyor.
+
      Uzun sure yalnizca ilki vardi ve js/store.js icindeki
-     `import('./tani.js?v305')` yirmi dokuz surum boyunca v210'da asili
+     `import('./tani.js?vNN')` yirmi dokuz surum boyunca v210'da asili
      kaldi. Kimse fark etmedi cunku dosya sorgu dizesinden bagimsiz
      servis ediliyor - yani kod CALISIYORDU; bozulan sey onbellek
      kirilmasiydi. Tarayicisinda v210 duran oyuncu, telefonda ne

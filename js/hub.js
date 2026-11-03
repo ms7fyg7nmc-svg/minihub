@@ -1,20 +1,20 @@
 
-import { initTelegram, getUser, haptic, hideBackButton, isTelegramUser, openShareLink, openInvoice } from './tg.js?v305';
+import { initTelegram, getUser, haptic, hideBackButton, isTelegramUser, openShareLink, openInvoice } from './tg.js?v310';
 import {
    getPoints, getBest, sunucuDurumu,
    getEnergy, getStreak, claimStreak, getSpin, spinWheel, odulDurumu, liderTablosu, refreshDaily,
    referralOzeti, adEnergyRefill, starEnergyInvoiceLink, enerjiBosMu, bakimListesi, bakimOnbellek,
    getGorev, gorevAl, getPartner, partnerAl, partnerBuyukAl, promoKullan, promoKayit, sahipMiyim,
-} from './store.js?v305';
-import { enerjiBosOnayi } from './onay.js?v305';
-import { odulGoster, odulOnYukle } from './odul.js?v305';
-import { initLang, t, locale, applyTranslations, renderLangSwitcher, mhHtml } from './i18n.js?v305';
+} from './store.js?v310';
+import { enerjiBosOnayi } from './onay.js?v310';
+import { odulGoster, odulOnYukle } from './odul.js?v310';
+import { initLang, t, locale, applyTranslations, renderLangSwitcher, mhHtml } from './i18n.js?v310';
 
 // Adsgram partner panelinde olusturulan "Reward" ad unit'inin Block ID'si.
 const ADSGRAM_BLOCK_ID = '43308';
 
 const BOT_LINK = '';
-import { taniBaslat, iz } from './tani.js?v305';
+import { taniBaslat, iz } from './tani.js?v310';
 
 const BOT_USERNAME = 'minihubgames_bot';
 
@@ -122,6 +122,25 @@ const ICONS = {
       <path d="M4 17h6a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h5" fill="none" stroke="#fff"
             stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="19" cy="3.5" r="2.6" fill="#fff" opacity=".55"/>
+   </svg>`,
+
+   /* Sansli Civiler: ucgen dizilmis civiler, ustte dusen top. */
+   civi: `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="3.6" r="2.3" fill="#fff"/>
+      <circle cx="12" cy="9" r="1.1" fill="#fff" opacity=".8"/>
+      <circle cx="8.6" cy="13" r="1.1" fill="#fff" opacity=".8"/>
+      <circle cx="15.4" cy="13" r="1.1" fill="#fff" opacity=".8"/>
+      <circle cx="5.2" cy="17" r="1.1" fill="#fff" opacity=".8"/>
+      <circle cx="12" cy="17" r="1.1" fill="#fff" opacity=".8"/>
+      <circle cx="18.8" cy="17" r="1.1" fill="#fff" opacity=".8"/>
+      <rect x="3" y="20" width="18" height="2.6" rx="1.1" fill="#fff" opacity=".45"/>
+   </svg>`,
+
+   /* Kamikaze: tirmanan egri ve ucundaki ucak. */
+   kamikaze: `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2.5 20.5C7 20 12 16.5 15.5 9" fill="none" stroke="#fff" stroke-width="2.4"
+            stroke-linecap="round" opacity=".5"/>
+      <path d="M21 3 13.4 11.2l3.1 1.1.8 3.2L21 3Z" fill="#fff"/>
    </svg>`,
 
    wheelrush: `<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -286,6 +305,44 @@ function gameList() {
          foto: 'assets/wheel-tile/yol.webp',
          gradient: 'linear-gradient(145deg, #ffd98a 0%, #f2884b 46%, #cf3f45 100%)',
          accent: '#f2884b',
+         ready: true,
+      },
+      /* SANS OYUNLARI (3 Kasim 2026)
+
+         Oteki oyunlardan iki noktada ayriliyorlar:
+
+         1. `noBest: true` - rekor yok. Rekor becerinin olcusu; sansta
+            "en iyi skor" yalnizca o gun kimin sansi yardigini soyler.
+            Oyunun kendi icinde "en buyuk kazanc" duruyor, hub karesine
+            cikmiyor.
+         2. $MH ODEMIYORLAR. Kendi fisleriyle oynaniyorlar (js/fis.js);
+            fis yalnizca cihazda durur, $MH'ye cevrilmez, bitince
+            bedava yenilenir. Sebebi ANAYASA: sansa bagli bir oyunun
+            gercek bakiyeye baglanmasi "gercek para karsiligi sans
+            kutusu" kapisini aralar. Sunucudaki GECERLI_OYUNLAR ve
+            OYUN_ODEME listelerine bu yuzden EKLENMEDILER. */
+      {
+         id: 'civi',
+         title: t('game.civi.title'),
+         desc: t('game.civi.desc'),
+         icon: ICONS.civi,
+         url: 'games/civi/index.html',
+         foto: 'assets/game-tile/civi.webp',
+         gradient: 'linear-gradient(145deg, #ffe9a6 0%, #e8864f 48%, #b8407c 100%)',
+         accent: '#f5b942',
+         noBest: true,
+         ready: true,
+      },
+      {
+         id: 'kamikaze',
+         title: t('game.kamikaze.title'),
+         desc: t('game.kamikaze.desc'),
+         icon: ICONS.kamikaze,
+         url: 'games/kamikaze/index.html',
+         foto: 'assets/game-tile/kamikaze.webp',
+         gradient: 'linear-gradient(145deg, #9fe8ff 0%, #4a7fd4 48%, #2c2a63 100%)',
+         accent: '#5b8cff',
+         noBest: true,
          ready: true,
       },
      ]);
