@@ -285,8 +285,24 @@ check('cark odulu: rejenerasyon tavan ustu depoyu daha da doldurmuyor',
    seciyor, o yuzden Math.random'i enerji dilimine denk gelecek sekilde
    sabitliyoruz: agirliklarin toplami 1000 ve enerji dilimi [985,995)
    araligina dusuyor. */
+/* ESKIDEN burada sabit 0.99 vardi. Tabloya "1 enerji" dilimi eklenince
+   3-enerji dilimi [935,945) araligina kaydi ve 0.99 artik 1-enerji
+   dilimine dusuyordu; test iki kez yanlis alarm verdi (oyunun kodu
+   dogruydu). Hedef artik SPIN_PRIZES tablosunun KENDISINDEN hesaplaniyor:
+   tablo degisse de test SPIN_ENERGY_REWARD diliminin ortasina isabet eder. */
+const tabloKaynak = WORKER_KAYNAK.match(/const SPIN_PRIZES = \[([\s\S]*?)\];/)[1];
+const dilimler = [...tabloKaynak.matchAll(/miktar:\s*([A-Z_0-9]+)\s*,\s*agirlik:\s*(\d+)/g)]
+  .map((m) => ({ miktar: /^\d+$/.test(m[1]) ? Number(m[1]) : SPIN_ODUL, agirlik: Number(m[2]),
+                 enerji: /tur:\s*'enerji'[^}]*$/.test(tabloKaynak.slice(0, m.index + m[0].length).split('{').pop()) }));
+const toplamAgirlik = dilimler.reduce((s, d) => s + d.agirlik, 0);
+let birikim = 0, hedefR = null;
+for (const d of dilimler) {
+  if (d.enerji && d.miktar === SPIN_ODUL) { hedefR = (birikim + d.agirlik / 2) / toplamAgirlik; break; }
+  birikim += d.agirlik;
+}
+if (hedefR === null) throw new Error('SPIN_PRIZES icinde SPIN_ENERGY_REWARD dilimi bulunamadi');
 const gercekRandom = Math.random;
-Math.random = () => 0.99;
+Math.random = () => hedefR;
 try {
   DBe.prepare('UPDATE players SET energy = ?, energy_at = ?, last_spin_at = 0 WHERE id = ?')
     .bind(5, Date.now(), '4242').run();

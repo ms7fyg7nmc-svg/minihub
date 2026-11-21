@@ -1,15 +1,15 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
-import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v310';
-import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v310';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v310';
-import { HARITA, EN, BOY, TUNEL_SATIR } from './labirent.mjs?v310';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
+import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v324';
+import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v324';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
+import { HARITA, EN, BOY, TUNEL_SATIR } from './labirent.mjs?v324';
 /* Hareket ve yapay zeka AYRI dosyada: bu ortamda tarayicida dogru
    olculemiyor (requestAnimationFrame saniyede 1 kez donuyor), bu
    yuzden tarayicisiz sabit adimli test ediliyor (test-dortbekci.mjs).
    Kopyasi burada TUTULMUYOR - tek kaynak logic.mjs. */
-import { YONLER, sar, gecilir, ilerlet, bekciYonSec } from './logic.mjs?v310';
+import { YONLER, sar, gecilir, ilerlet, bekciYonSec } from './logic.mjs?v324';
 
 const GAME_ID = 'dortbekci';
 const POINTS_DIVISOR = 30;
@@ -95,10 +95,57 @@ let bitti = false, durdu = false, basladi = false;
 let sonKare = 0;
 
 const gorseller = {};
+const korkmusGorsel = {};
 for (const ad of ['ejderha', 'golem', 'orumcek', 'yarasa', 'imp']) {
   const g = new Image();
+  g.onload = () => { if (ad !== 'ejderha') korkmusGorsel[ad] = korkmusHali(g); };
   g.src = `assets/${ad}-48.webp?v292`;
   gorseller[ad] = g;
+}
+
+/* KORKMUS BEKCI GORSELI - bir kez, yuklenirken hesaplanir.
+
+   Eskiden her karede ctx.filter = 'hue-rotate(185deg) saturate(1.6)
+   brightness(0.85)' kullaniliyordu. Iki sorunu vardi:
+     1. Safari ctx.filter'i ancak 18 surumunde destekledi; daha eski
+        iOS'ta Telegram'in WebView'i satiri yok sayiyor ve korkan bekci
+        NORMAL RENKTE kaliyordu - oyuncu kimi yiyebilecegini goremiyordu.
+     2. Filtre her karede, her bekci icin yeniden hesaplaniyordu.
+   Ayni uc islem burada W3C filtre matrisleriyle (Filter Effects 1,
+   feColorMatrix) piksel piksel uygulaniyor ve sonuc bir tuvalde
+   saklaniyor; ciziminde hicbir filtre kalmiyor. */
+function korkmusHali(img) {
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  const veri = x.getImageData(0, 0, c.width, c.height);
+  const p = veri.data;
+  const a = (185 * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
+  const H = [
+    0.213 + cs * 0.787 - sn * 0.213, 0.715 - cs * 0.715 - sn * 0.715, 0.072 - cs * 0.072 + sn * 0.928,
+    0.213 - cs * 0.213 + sn * 0.143, 0.715 + cs * 0.285 + sn * 0.140, 0.072 - cs * 0.072 - sn * 0.283,
+    0.213 - cs * 0.213 - sn * 0.787, 0.715 - cs * 0.715 + sn * 0.715, 0.072 + cs * 0.928 + sn * 0.072,
+  ];
+  const s = 1.6;
+  const S = [
+    0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s,
+    0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s,
+    0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s,
+  ];
+  const kis = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i], g = p[i + 1], b = p[i + 2];
+    let r1 = kis(H[0] * r + H[1] * g + H[2] * b);
+    let g1 = kis(H[3] * r + H[4] * g + H[5] * b);
+    let b1 = kis(H[6] * r + H[7] * g + H[8] * b);
+    r = kis(S[0] * r1 + S[1] * g1 + S[2] * b1);
+    g = kis(S[3] * r1 + S[4] * g1 + S[5] * b1);
+    b = kis(S[6] * r1 + S[7] * g1 + S[8] * b1);
+    p[i] = r * 0.85; p[i + 1] = g * 0.85; p[i + 2] = b * 0.85;
+  }
+  x.putImageData(veri, 0, 0);
+  return c;
 }
 
 initTelegram();
@@ -167,7 +214,10 @@ function olcule() {
   K = Math.floor(Math.min(g / EN, y / BOY));
   OX = Math.round((g - K * EN) / 2);
   OY = Math.round((y - K * BOY) / 2);
-  const o = Math.min(3, devicePixelRatio || 1);
+  /* Tavan 2,5 (Coin Drop ve Wheel Rush ile ayni). 3 kat yogunluklu
+     telefonda 3 ile her karede %44 fazla piksel boyaniyordu; 2,5'ta
+     cizgi keskinligi gozle ayirt edilmiyor. */
+  const o = Math.min(2.5, devicePixelRatio || 1);
   tuval.width = Math.round(g * o);
   tuval.height = Math.round(y * o);
   tuval.style.width = g + 'px';
@@ -466,10 +516,11 @@ function ciz(simdi) {
       /* Korku bitmeye yakin yanip sonuyor - oyuncuya uyari. */
       const kalan = korkuBitis - simdi;
       ctx.globalAlpha = (kalan < 1800 && Math.floor(simdi / 180) % 2) ? 0.35 : 1;
-      ctx.filter = 'hue-rotate(185deg) saturate(1.6) brightness(0.85)';
     }
     const gr = gorseller[b.id];
-    if (gr?.complete && gr.naturalWidth) ctx.drawImage(gr, px - boy / 2, py - boy / 2, boy, boy);
+    const korku = b.korkmus && !b.donuyor ? korkmusGorsel[b.id] : null;
+    if (korku) ctx.drawImage(korku, px - boy / 2, py - boy / 2, boy, boy);
+    else if (gr?.complete && gr.naturalWidth) ctx.drawImage(gr, px - boy / 2, py - boy / 2, boy, boy);
     ctx.restore();
   }
 

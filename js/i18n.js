@@ -11,12 +11,11 @@ const DICT = {
     'hub.title': 'MINI HUB GAMES',
     'hub.subtitle': 'Play the games, earn $MH, and be part of our ecosystem.',
     'hub.gamesTitle': 'Games',
-    'hub.version': 'Version 2.61',
+    'hub.version': 'Version 2.63',
     'hub.odul.sandik': 'Chest opened',
     'hub.odul.kapat': 'Tap to close',
     'hub.sync.guest': 'Not connected',
     'hub.settings.title': 'Settings',
-    'hub.settings.language': 'Language',
     'hub.settings.server': 'Server',
     'hub.settings.version': 'Version',
     'hub.settings.diag': 'Log',
@@ -88,7 +87,6 @@ const DICT = {
     'hub.level': 'Level {best}',
     'hub.guest': 'Guest',
     'hub.player': 'Player',
-    'hub.language': 'Language',
     'hub.notice.title': 'Open in Telegram',
     'hub.notice.body': 'Log in to secure your $MH and unlock every feature.',
     'hub.sync.server': 'Server connected',
@@ -271,6 +269,48 @@ const DICT = {
     "kamikaze.fairTitle": "How it works",
     "kamikaze.fairText": "The crash point is drawn once when the round starts and never changes: your bet, your balance and your history have no effect. The formula is 0.97 / (1 - random). Whatever multiplier you cash out at, the house edge is 3%.",
     "kamikaze.ok": "Got it",
+    'dortbekci.title': 'Guardians',
+    'dortbekci.subtitle': 'Collect embers, escape',
+    'dortbekci.score': 'SCORE',
+    'dortbekci.best': 'BEST',
+    'dortbekci.can': 'LIVES',
+    'dortbekci.newGame': 'New Game',
+    'dortbekci.backToHub': 'Back to Hub',
+    'dortbekci.hint': 'Swipe to steer.',
+    'dortbekci.gameOver': 'Caught',
+    'dortbekci.kazandin': 'Cave cleared!',
+    'dortbekci.playAgain': 'Play Again',
+    'dortbekci.yourScore': 'Your score: {score}',
+    'dortbekci.newRecord': 'New record!',
+    'dortbekci.earnedPoints': '+{points} $MH earned.',
+    'dortbekci.basla': 'Tap to start',
+    'ilkucus.title': 'First Flight',
+    'ilkucus.subtitle': 'Leap to the sky',
+    'ilkucus.score': 'METRES',
+    'ilkucus.best': 'BEST',
+    'ilkucus.newGame': 'New Game',
+    'ilkucus.backToHub': 'Back to Hub',
+    'ilkucus.hint': 'Swipe left and right. The dragon jumps on its own.',
+    'ilkucus.gameOver': 'You fell',
+    'ilkucus.playAgain': 'Play Again',
+    'ilkucus.yourScore': '{score} metres',
+    'ilkucus.newRecord': 'New record!',
+    'ilkucus.earnedPoints': '+{points} $MH earned.',
+    'ilkucus.basla': 'Tap to start',
+    'kule.title': 'Tower',
+    'kule.subtitle': 'Drop the block',
+    'kule.score': 'SCORE',
+    'kule.best': 'BEST',
+    'kule.kat': 'FLOORS',
+    'kule.newGame': 'New Game',
+    'kule.backToHub': 'Back to Hub',
+    'kule.hint': 'Tap while the block is sliding. The overhang is cut off.',
+    'kule.gameOver': 'The tower fell',
+    'kule.playAgain': 'Play Again',
+    'kule.yourScore': 'Your score: {score}',
+    'kule.newRecord': 'New record!',
+    'kule.earnedPoints': '+{points} $MH earned.',
+    'kule.tamVurus': 'Perfect!',
     'match3.title': 'Match Candy',
     'match3.subtitle': 'Line up 3 of the same candy',
     'match3.score': 'SCORE',
@@ -641,12 +681,11 @@ const DICT = {
     'hub.title': 'MINI HUB GAMES',
     'hub.subtitle': 'Oyunları oyna, $MH kazan ve ekosistemimizin bir parçası ol.',
     'hub.gamesTitle': 'Oyunlar',
-    'hub.version': 'Sürüm 2.61',
+    'hub.version': 'Sürüm 2.63',
     'hub.odul.sandik': 'Sandık açıldı',
     'hub.odul.kapat': 'Kapatmak için dokun',
     'hub.sync.guest': 'Bağlı değil',
     'hub.settings.title': 'Ayarlar',
-    'hub.settings.language': 'Dil',
     'hub.settings.server': 'Sunucu',
     'hub.settings.version': 'Sürüm',
     'hub.settings.diag': 'Kayıt',
@@ -718,7 +757,6 @@ const DICT = {
     'hub.level': 'Bölüm {best}',
     'hub.guest': 'Misafir',
     'hub.player': 'Oyuncu',
-    'hub.language': 'Dil',
     'hub.notice.title': "Telegram'da aç",
     'hub.notice.body': "$MH'ini güvence altına almak ve tüm özelliklere erişmek için giriş yap.",
     'hub.sync.server': 'Sunucu bağlı',
@@ -901,6 +939,48 @@ const DICT = {
     "kamikaze.fairTitle": "Nasıl çalışıyor?",
     "kamikaze.fairText": "Düşüş noktası tur başlarken bir kez çekiliyor ve sonra değişmiyor: bahsin, kasan ve geçmişin hiçbir etkisi yok. Formül 0,97 ÷ (1 − rastgele). Hangi çarpanda çekersen çek kasa payı %3.",
     "kamikaze.ok": "Tamam",
+    'dortbekci.title': 'Dört Bekçi',
+    'dortbekci.subtitle': 'Korları topla, bekçilerden kaç',
+    'dortbekci.score': 'SKOR',
+    'dortbekci.best': 'REKOR',
+    'dortbekci.can': 'CAN',
+    'dortbekci.newGame': 'Yeni oyun',
+    'dortbekci.backToHub': "Hub'a dön",
+    'dortbekci.hint': 'Parmağını kaydırarak yön ver.',
+    'dortbekci.gameOver': 'Yakalandın',
+    'dortbekci.kazandin': 'Mağara temizlendi!',
+    'dortbekci.playAgain': 'Yeniden oyna',
+    'dortbekci.yourScore': 'Skorun: {score}',
+    'dortbekci.newRecord': 'Yeni rekor!',
+    'dortbekci.earnedPoints': '+{points} $MH kazandın.',
+    'dortbekci.basla': 'Başlamak için dokun',
+    'ilkucus.title': 'İlk Uçuş',
+    'ilkucus.subtitle': 'Yuvadan göğe zıpla',
+    'ilkucus.score': 'METRE',
+    'ilkucus.best': 'REKOR',
+    'ilkucus.newGame': 'Yeni oyun',
+    'ilkucus.backToHub': "Hub'a dön",
+    'ilkucus.hint': 'Parmağını sağa sola kaydır. Ejderha kendi zıplıyor.',
+    'ilkucus.gameOver': 'Düştün',
+    'ilkucus.playAgain': 'Yeniden oyna',
+    'ilkucus.yourScore': '{score} metre',
+    'ilkucus.newRecord': 'Yeni rekor!',
+    'ilkucus.earnedPoints': '+{points} $MH kazandın.',
+    'ilkucus.basla': 'Başlamak için dokun',
+    'kule.title': 'Kule',
+    'kule.subtitle': 'Dokun ve bloğu bırak',
+    'kule.score': 'SKOR',
+    'kule.best': 'REKOR',
+    'kule.kat': 'KAT',
+    'kule.newGame': 'Yeni oyun',
+    'kule.backToHub': "Hub'a dön",
+    'kule.hint': 'Blok kayarken dokun. Taşan kısım kesilir.',
+    'kule.gameOver': 'Kule devrildi',
+    'kule.playAgain': 'Yeniden oyna',
+    'kule.yourScore': 'Skorun: {score}',
+    'kule.newRecord': 'Yeni rekor!',
+    'kule.earnedPoints': '+{points} $MH kazandın.',
+    'kule.tamVurus': 'Tam isabet!',
     'match3.title': 'Şeker Eşleştir',
     'match3.subtitle': '3 aynı şekeri yan yana getir',
     'match3.score': 'SKOR',
@@ -1271,12 +1351,11 @@ const DICT = {
     'hub.title': 'MINI HUB GAMES',
     'hub.subtitle': 'Juega, gana $MH y forma parte de nuestro ecosistema.',
     'hub.gamesTitle': 'Juegos',
-    'hub.version': 'Versión 2.61',
+    'hub.version': 'Versión 2.63',
     'hub.odul.sandik': 'Cofre abierto',
     'hub.odul.kapat': 'Toca para cerrar',
     'hub.sync.guest': 'Sin conexión',
     'hub.settings.title': 'Ajustes',
-    'hub.settings.language': 'Idioma',
     'hub.settings.server': 'Servidor',
     'hub.settings.version': 'Versión',
     'hub.settings.diag': 'Registro',
@@ -1348,7 +1427,6 @@ const DICT = {
     'hub.level': 'Nivel {best}',
     'hub.guest': 'Invitado',
     'hub.player': 'Jugador',
-    'hub.language': 'Idioma',
     'hub.notice.title': 'Ábrelo en Telegram',
     'hub.notice.body': 'Inicia sesión para proteger tus $MH y acceder a todas las funciones.',
     'hub.sync.server': 'Servidor conectado',
@@ -1531,6 +1609,48 @@ const DICT = {
     "kamikaze.fairTitle": "¿Cómo funciona?",
     "kamikaze.fairText": "El punto de caída se sortea una vez al empezar la ronda y no cambia: tu apuesta, tu saldo y tu historial no influyen. La fórmula es 0,97 ÷ (1 − azar). Retires en el multiplicador que sea, la casa se queda con el 3%.",
     "kamikaze.ok": "Entendido",
+    'dortbekci.title': 'Guardianes',
+    'dortbekci.subtitle': 'Recoge brasas, escapa',
+    'dortbekci.score': 'PUNTOS',
+    'dortbekci.best': 'RÉCORD',
+    'dortbekci.can': 'VIDAS',
+    'dortbekci.newGame': 'Nuevo juego',
+    'dortbekci.backToHub': 'Volver al Hub',
+    'dortbekci.hint': 'Desliza el dedo para girar.',
+    'dortbekci.gameOver': 'Te atraparon',
+    'dortbekci.kazandin': '¡Cueva despejada!',
+    'dortbekci.playAgain': 'Jugar de nuevo',
+    'dortbekci.yourScore': 'Tu puntuación: {score}',
+    'dortbekci.newRecord': '¡Nuevo récord!',
+    'dortbekci.earnedPoints': '+{points} $MH ganados.',
+    'dortbekci.basla': 'Toca para empezar',
+    'ilkucus.title': 'Primer Vuelo',
+    'ilkucus.subtitle': 'Salta hacia el cielo',
+    'ilkucus.score': 'METROS',
+    'ilkucus.best': 'RÉCORD',
+    'ilkucus.newGame': 'Nuevo juego',
+    'ilkucus.backToHub': 'Volver al Hub',
+    'ilkucus.hint': 'Desliza a izquierda y derecha. El dragón salta solo.',
+    'ilkucus.gameOver': 'Te caíste',
+    'ilkucus.playAgain': 'Jugar de nuevo',
+    'ilkucus.yourScore': '{score} metros',
+    'ilkucus.newRecord': '¡Nuevo récord!',
+    'ilkucus.earnedPoints': '+{points} $MH ganados.',
+    'ilkucus.basla': 'Toca para empezar',
+    'kule.title': 'Torre',
+    'kule.subtitle': 'Suelta el bloque',
+    'kule.score': 'PUNTOS',
+    'kule.best': 'RÉCORD',
+    'kule.kat': 'PISOS',
+    'kule.newGame': 'Nuevo juego',
+    'kule.backToHub': 'Volver al Hub',
+    'kule.hint': 'Toca mientras el bloque se desliza. Lo que sobresale se corta.',
+    'kule.gameOver': 'La torre se derrumbó',
+    'kule.playAgain': 'Jugar de nuevo',
+    'kule.yourScore': 'Tu puntuación: {score}',
+    'kule.newRecord': '¡Nuevo récord!',
+    'kule.earnedPoints': '+{points} $MH ganados.',
+    'kule.tamVurus': '¡Perfecto!',
     'match3.title': 'Combina Caramelos',
     'match3.subtitle': 'Alinea 3 caramelos iguales',
     'match3.score': 'PUNTOS',
@@ -1901,12 +2021,11 @@ const DICT = {
     'hub.title': 'MINI HUB GAMES',
     'hub.subtitle': 'Играй, зарабатывай $MH и стань частью нашей экосистемы.',
     'hub.gamesTitle': 'Игры',
-    'hub.version': 'Версия 2.61',
+    'hub.version': 'Версия 2.63',
     'hub.odul.sandik': 'Сундук открыт',
     'hub.odul.kapat': 'Нажмите, чтобы закрыть',
     'hub.sync.guest': 'Нет подключения',
     'hub.settings.title': 'Настройки',
-    'hub.settings.language': 'Язык',
     'hub.settings.server': 'Сервер',
     'hub.settings.version': 'Версия',
     'hub.settings.diag': 'Журнал',
@@ -1978,7 +2097,6 @@ const DICT = {
     'hub.level': 'Уровень {best}',
     'hub.guest': 'Гость',
     'hub.player': 'Игрок',
-    'hub.language': 'Язык',
     'hub.notice.title': 'Открой в Telegram',
     'hub.notice.body': 'Войдите, чтобы обезопасить свои $MH и получить доступ ко всем функциям.',
     'hub.sync.server': 'Сервер подключён',
@@ -2161,6 +2279,48 @@ const DICT = {
     "kamikaze.fairTitle": "Как это работает",
     "kamikaze.fairText": "Точка падения выбирается один раз в начале раунда и больше не меняется: ставка, баланс и история ни на что не влияют. Формула 0,97 ÷ (1 − случайное). На каком бы множителе ты ни забрал, преимущество казны 3%.",
     "kamikaze.ok": "Понятно",
+    'dortbekci.title': 'Стражи',
+    'dortbekci.subtitle': 'Собирай угли, убегай',
+    'dortbekci.score': 'СЧЁТ',
+    'dortbekci.best': 'РЕКОРД',
+    'dortbekci.can': 'ЖИЗНИ',
+    'dortbekci.newGame': 'Новая игра',
+    'dortbekci.backToHub': 'Назад в хаб',
+    'dortbekci.hint': 'Проводи пальцем, чтобы поворачивать.',
+    'dortbekci.gameOver': 'Тебя поймали',
+    'dortbekci.kazandin': 'Пещера зачищена!',
+    'dortbekci.playAgain': 'Играть снова',
+    'dortbekci.yourScore': 'Твой счёт: {score}',
+    'dortbekci.newRecord': 'Новый рекорд!',
+    'dortbekci.earnedPoints': '+{points} $MH заработано.',
+    'dortbekci.basla': 'Коснись, чтобы начать',
+    'ilkucus.title': 'Первый полёт',
+    'ilkucus.subtitle': 'Прыгай в небо',
+    'ilkucus.score': 'МЕТРЫ',
+    'ilkucus.best': 'РЕКОРД',
+    'ilkucus.newGame': 'Новая игра',
+    'ilkucus.backToHub': 'Назад в хаб',
+    'ilkucus.hint': 'Проводи пальцем влево и вправо. Дракон прыгает сам.',
+    'ilkucus.gameOver': 'Ты упал',
+    'ilkucus.playAgain': 'Играть снова',
+    'ilkucus.yourScore': '{score} метров',
+    'ilkucus.newRecord': 'Новый рекорд!',
+    'ilkucus.earnedPoints': '+{points} $MH заработано.',
+    'ilkucus.basla': 'Коснись, чтобы начать',
+    'kule.title': 'Башня',
+    'kule.subtitle': 'Отпусти блок',
+    'kule.score': 'СЧЁТ',
+    'kule.best': 'РЕКОРД',
+    'kule.kat': 'ЭТАЖИ',
+    'kule.newGame': 'Новая игра',
+    'kule.backToHub': 'Назад в хаб',
+    'kule.hint': 'Коснись, пока блок скользит. Лишнее отсекается.',
+    'kule.gameOver': 'Башня рухнула',
+    'kule.playAgain': 'Играть снова',
+    'kule.yourScore': 'Твой счёт: {score}',
+    'kule.newRecord': 'Новый рекорд!',
+    'kule.earnedPoints': '+{points} $MH заработано.',
+    'kule.tamVurus': 'Точно в цель!',
     'match3.title': 'Собери сладости',
     'match3.subtitle': 'Собери 3 одинаковые конфеты в ряд',
     'match3.score': 'СЧЁТ',
@@ -2529,44 +2689,47 @@ const DICT = {
 };
 
 const tg = window.Telegram?.WebApp ?? null;
-const cloud = tg?.CloudStorage ?? null;
-const cloudReady = !!cloud && !!tg?.version && parseFloat(tg.version) >= 6.9;
 
-function detectInitial() {
-  try {
-    const saved = localStorage.getItem('lang');
-    if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
-  } catch {}
-  const nav = (navigator.language || '').slice(0, 2).toLowerCase();
-  return SUPPORTED_LANGS.includes(nav) ? nav : DEFAULT_LANG;
+/* DIL SECTIRILMIYOR (18 Kasim 2026, Volkan'in karari).
+
+   Dil TELEGRAM HESABININ dili. Oyuncu ayarlardan degistiremez, kayitli
+   bir tercih tutulmaz. Sebep: tercih kaydetmek dilin oyuncunun
+   bilmedigi bir sebeple "takili" kalmasina yol aciyor; Telegram dili
+   tek ve guvenilir kaynak.
+
+   Telegram icinde acildiysa TEK kaynak Telegram hesabinin dili; o dil
+   bizde yoksa INGILIZCE. Tarayicinin dili devreye GIRMEZ - girseydi
+   Telegram'i Almanca olan ama tarayicisi Ispanyolca olan bir oyuncuya
+   Ispanyolca acilirdi, oysa istenen Ingilizce.
+
+   navigator.language yalnizca Telegram DISINDA, yani yerel test ve
+   tarayici onizlemesi icin kullaniliyor.
+
+   'pt-BR' gibi degerler icin ilk iki harf alinir. */
+
+function destekli(ham) {
+  const kod = String(ham || '').slice(0, 2).toLowerCase();
+  return SUPPORTED_LANGS.includes(kod) ? kod : null;
 }
 
-let currentLang = detectInitial();
+function dilSec() {
+  if (tg) return destekli(tg.initDataUnsafe?.user?.language_code) || DEFAULT_LANG;
+  const yerel = typeof navigator !== 'undefined' ? navigator.language : '';
+  return destekli(yerel) || DEFAULT_LANG;
+}
 
+let currentLang = dilSec();
+
+/* Eskiden CloudStorage'dan kayitli dili cekiyordu; artik beklenecek bir
+   sey yok. Cagiranlar `await initLang()` yazmaya devam edebilsin diye
+   duruyor. */
 export function initLang() {
-  return new Promise((resolve) => {
-    if (!cloudReady) return resolve(currentLang);
-    cloud.getItem('lang', (err, value) => {
-      if (!err && value && SUPPORTED_LANGS.includes(value)) {
-        currentLang = value;
-        try { localStorage.setItem('lang', value); } catch {}
-      }
-      resolve(currentLang);
-    });
-  });
+  currentLang = dilSec();
+  return Promise.resolve(currentLang);
 }
 
 export function getLang() {
   return currentLang;
-}
-
-export function setLang(lang) {
-  if (!SUPPORTED_LANGS.includes(lang)) return;
-  currentLang = lang;
-  try { localStorage.setItem('lang', lang); } catch {}
-  if (cloudReady) cloud.setItem('lang', lang, () => {});
-  applyTranslations();
-  document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
 }
 
 export function t(key, params = {}) {
@@ -2593,21 +2756,4 @@ export function applyTranslations(root = document) {
   root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
-}
-
-export function renderLangSwitcher(container) {
-  if (!container) return;
-  container.innerHTML = '';
-  const select = document.createElement('select');
-  select.className = 'lang-select';
-  select.setAttribute('aria-label', t('hub.language'));
-  for (const lang of SUPPORTED_LANGS) {
-    const opt = document.createElement('option');
-    opt.value = lang;
-    opt.textContent = LABELS[lang] || lang.toUpperCase();
-    if (lang === currentLang) opt.selected = true;
-    select.appendChild(opt);
-  }
-  select.addEventListener('change', () => setLang(select.value));
-  container.appendChild(select);
 }

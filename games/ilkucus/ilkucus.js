@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
-import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v310';
-import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v310';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v310';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
+import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v324';
+import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v324';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
 
 const GAME_ID = 'ilkucus';
 
@@ -159,7 +159,10 @@ function olcule() {
   const alan = tuval.parentElement;
   G = Math.max(220, alan.clientWidth);
   Y = Math.max(300, alan.clientHeight);
-  const o = Math.min(3, devicePixelRatio || 1);
+  /* Tavan 2,5 (Coin Drop ve Wheel Rush ile ayni). 3 kat yogunluklu
+     telefonda 3 ile her karede %44 fazla piksel boyaniyordu; 2,5'ta
+     cizgi keskinligi gozle ayirt edilmiyor. */
+  const o = Math.min(2.5, devicePixelRatio || 1);
   tuval.width = Math.round(G * o);
   tuval.height = Math.round(Y * o);
   tuval.style.width = G + 'px';

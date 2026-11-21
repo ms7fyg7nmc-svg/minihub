@@ -27,14 +27,14 @@
    1,00x'te dusme olasiligi %3,9 (U < 0,0396): ucak kalkar kalkmaz
    dusen tur. Bu formulun dogal sonucu, eklenmis bir ceza degil. */
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
-import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v310';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
-import { surumKontrol } from '../../js/guncel.js?v310';
-import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v310';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
+import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v324';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
+import { surumKontrol } from '../../js/guncel.js?v324';
+import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v324';
 /* Sans matematigi AYRI dosyada (oran.js): tarayiciya dokunmadigi icin
    `node test-sans.mjs` ayni sayilari okuyup kasa payini denetliyor. */
-import { TAVAN, dususNoktasi, carpanAt } from './oran.js?v310';
+import { TAVAN, dususNoktasi, carpanAt } from './oran.js?v324';
 
 const GAME_ID = 'kamikaze';
 
@@ -171,7 +171,10 @@ function olcule() {
   const alan = tuval.parentElement;
   G = Math.max(220, alan.clientWidth);
   Y = Math.max(220, alan.clientHeight);
-  const o = Math.min(3, devicePixelRatio || 1);
+  /* Tavan 2,5 (Coin Drop ve Wheel Rush ile ayni). 3 kat yogunluklu
+     telefonda 3 ile her karede %44 fazla piksel boyaniyordu; 2,5'ta
+     cizgi keskinligi gozle ayirt edilmiyor. */
+  const o = Math.min(2.5, devicePixelRatio || 1);
   tuval.width = Math.round(G * o);
   tuval.height = Math.round(Y * o);
   tuval.style.width = G + 'px';
@@ -224,6 +227,7 @@ function kalk() {
   tur = { bahis, dusus: dususNoktasi(), baslangic: performance.now() };
   durum = 'ucus';
   carpan = 1;
+  sonTutar = -1;   /* yeni tur: dugme ilk karede mutlaka yazilsin */
   iz = [];
   parcalar = [];
   SFX.pour();
@@ -373,6 +377,7 @@ function dugmeleriTazele() {
 /* ---------- cizim ---------- */
 
 let sonKare = performance.now();
+let sonTutar = -1;          /* cek dugmesine en son yazilan tutar */
 
 function dongu(simdi) {
   const dt = Math.min(0.05, (simdi - sonKare) / 1000);
@@ -393,7 +398,14 @@ function dongu(simdi) {
     } else {
       izEkle(t_s);
       /* Dugmedeki tutar carpanla birlikte buyuyor. */
-      anaBtn.textContent = t('cashout', { tutar: Math.round(tur.bahis * carpan).toLocaleString() });
+      /* Yalnizca TUTAR DEGISINCE yazilir. Eskiden her karede (60/sn)
+         yaziliyordu; ayni metni yazmak bile dugmeyi yeniden olcturup
+         sayfayi yeniden duzenliyor. Tutar saniyede birkac kez degisiyor. */
+      const tutar = Math.round(tur.bahis * carpan);
+      if (tutar !== sonTutar) {
+        sonTutar = tutar;
+        anaBtn.textContent = t('cashout', { tutar: tutar.toLocaleString() });
+      }
     }
   }
 

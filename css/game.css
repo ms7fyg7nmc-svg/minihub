@@ -44,6 +44,17 @@
   font-size: clamp(19px, 5.6vw, 26px);
   line-height: 1.15;
   letter-spacing: -0.5px;
+
+  /* Baslik sutununa skor kutularindan ARTAN yer kaliyor; dar telefonda
+     bu 86 px kadar. Turkce basliklar kisa oldugu icin yillarca sorun
+     cikmadi, ama cevirilerle birlikte tek kelimelik uzun basliklar
+     geldi ("Guardianes" 108 px, "Guardians" 97 px) ve kutudan TASIP
+     KIRPILIYORLARDI - Ingilizcede de. Kirpmak yerine heceden bolunsun:
+     html[lang] zaten dogru dile ayarli (bkz. i18n.js applyTranslations),
+     o yuzden hyphens: auto dogru yerden boluyor; tireleme desteklenmeyen
+     bir dilde de overflow-wrap devreye girip yine kirpilmayi onluyor. */
+  overflow-wrap: break-word;
+  hyphens: auto;
   background: linear-gradient(100deg, var(--c-blue, #5b8cff), var(--c-violet, #c079f2) 55%, var(--c-pink, #e2679c));
   -webkit-background-clip: text;
   background-clip: text;

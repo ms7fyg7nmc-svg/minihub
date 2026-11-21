@@ -1,10 +1,10 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
-import { submitScore, getBest, saveState, loadState, clearState, spendRestartEnergy, startRun, finishRun, yerelTohum } from '../../js/store.js?v310';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v310';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
-import { generatePuzzle } from './logic.js?v310';
-import { yenidenKurmaOnayi } from '../../js/onay.js?v310';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
+import { submitScore, getBest, saveState, loadState, clearState, spendRestartEnergy, startRun, finishRun, yerelTohum } from '../../js/store.js?v324';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
+import { generatePuzzle } from './logic.js?v324';
+import { yenidenKurmaOnayi } from '../../js/onay.js?v324';
 
 const GAME_ID = 'flow';
 const POINTS_PER_LEVEL = 48;

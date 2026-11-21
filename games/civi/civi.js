@@ -16,14 +16,14 @@
    kendisi. 4096 esit olasi yoldan kacinin hangi kovaya dustugu
    asagida PAY dizisinde yaziyor ve test-sans.mjs bunu dogruluyor. */
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
-import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v310';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
-import { surumKontrol } from '../../js/guncel.js?v310';
-import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v310';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
+import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v324';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
+import { surumKontrol } from '../../js/guncel.js?v324';
+import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v324';
 /* Sans matematigi AYRI dosyada (oran.js): tarayiciya dokunmadigi icin
    `node test-sans.mjs` ayni sayilari okuyup kasa payini denetliyor. */
-import { SATIR, CARPAN, tur as turAt } from './oran.js?v310';
+import { SATIR, CARPAN, tur as turAt } from './oran.js?v324';
 
 const GAME_ID = 'civi';
 
@@ -92,6 +92,7 @@ let toplar = [];
 let gecmis = [];
 let parlayan = new Map();   /* kova indeksi -> parlamanin bitis zamani */
 let kasaCiz = () => {};
+let sabitKatman = null;    /* zemin + civiler, bkz. sabitCiz() */
 
 /* ---------- kurulum ---------- */
 
@@ -164,12 +165,16 @@ function olcule() {
   const alan = tuval.parentElement;
   G = Math.max(220, alan.clientWidth);
   Y = Math.max(300, alan.clientHeight);
-  const o = Math.min(3, devicePixelRatio || 1);
+  /* Tavan 2,5 (Coin Drop ve Wheel Rush ile ayni). 3 kat yogunluklu
+     telefonda 3 ile her karede %44 fazla piksel boyaniyordu; 2,5'ta
+     cizgi keskinligi gozle ayirt edilmiyor. */
+  const o = Math.min(2.5, devicePixelRatio || 1);
   tuval.width = Math.round(G * o);
   tuval.height = Math.round(Y * o);
   tuval.style.width = G + 'px';
   tuval.style.height = Y + 'px';
   ctx.setTransform(o, 0, 0, o, 0, 0);
+  sabitKatman = null;   /* olculer degisti: sabit katman yeniden cizilecek */
 
   /* Yatay adim: en alt satirda SATIR+1 civi var, iki yana da yarim
      adim pay gerekiyor. */
@@ -322,8 +327,8 @@ function dongu(simdi) {
   sonCizim = simdi;
 
   ctx.clearRect(0, 0, G, Y);
-  zeminCiz(simdi);
-  civileriCiz(simdi);
+  sabitCiz();
+  kivilcimlariCiz();
   kovalariCiz(simdi);
   toplariCiz(simdi);
   parcaciklariIsle(dt);
@@ -333,21 +338,21 @@ function dongu(simdi) {
 /* Sahnenin kendi isigi: tepede topun dustugu yere dogru hafif bir
    huzme, altta kovalarin uzerinde sicak bir yansima. CSS'teki zemin
    gecisinin uzerine biniyor. */
-function zeminCiz(simdi) {
-  const huzme = ctx.createRadialGradient(G / 2, 0, 0, G / 2, 0, Y * 0.55);
+function zeminCiz(c) {
+  const huzme = c.createRadialGradient(G / 2, 0, 0, G / 2, 0, Y * 0.55);
   huzme.addColorStop(0, 'rgba(255, 225, 160, 0.10)');
   huzme.addColorStop(1, 'rgba(255, 225, 160, 0)');
-  ctx.fillStyle = huzme;
-  ctx.fillRect(0, 0, G, Y);
+  c.fillStyle = huzme;
+  c.fillRect(0, 0, G, Y);
 
-  const yansima = ctx.createLinearGradient(0, kovaY - kovaYuk, 0, kovaY);
+  const yansima = c.createLinearGradient(0, kovaY - kovaYuk, 0, kovaY);
   yansima.addColorStop(0, 'rgba(255, 190, 90, 0)');
   yansima.addColorStop(1, 'rgba(255, 190, 90, 0.10)');
-  ctx.fillStyle = yansima;
-  ctx.fillRect(0, kovaY - kovaYuk, G, kovaYuk);
+  c.fillStyle = yansima;
+  c.fillRect(0, kovaY - kovaYuk, G, kovaYuk);
 }
 
-function civileriCiz(simdi) {
+function civileriCiz(c) {
   const r = Math.max(2.4, Math.min(4.6, adim * 0.12));
 
   for (let i = 0; i < SATIR; i++) {
@@ -358,28 +363,54 @@ function civileriCiz(simdi) {
       /* Hale: civinin cevresine dusen yumusak isik. Ucgenin tamamina
          derinlik veren sey bu; tek basina beyaz noktalar yassi
          duruyordu. */
-      const hale = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 2.6);
+      const hale = c.createRadialGradient(x, y, r * 0.5, x, y, r * 2.6);
       hale.addColorStop(0, 'rgba(255, 245, 215, 0.22)');
       hale.addColorStop(1, 'rgba(255, 245, 215, 0)');
-      ctx.fillStyle = hale;
-      ctx.beginPath();
-      ctx.arc(x, y, r * 2.6, 0, Math.PI * 2);
-      ctx.fill();
+      c.fillStyle = hale;
+      c.beginPath();
+      c.arc(x, y, r * 2.6, 0, Math.PI * 2);
+      c.fill();
 
       /* Govde: sol ustten aydinlanan kuresel gecis. */
-      const govde = ctx.createRadialGradient(
+      const govde = c.createRadialGradient(
         x + ISIK.x * r, y + ISIK.y * r, r * 0.15, x, y, r,
       );
       govde.addColorStop(0, '#ffffff');
       govde.addColorStop(0.55, '#e4e8f5');
       govde.addColorStop(1, '#8e94ad');
-      ctx.fillStyle = govde;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
+      c.fillStyle = govde;
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.fill();
     }
   }
 
+}
+
+/* SABIT KATMAN (20 Kasim). Zemin isigi ve 78 civi hicbir karede
+   degismiyor ama her karede 156 radyal gecisle bastan ciziliyordu
+   (olculdu: Mac'te kare basina ~1,4 ms; telefonda bunun 3-5 kati).
+   Bir kez ayri bir tuvale cizilir, her karede tek drawImage ile basilir.
+   Olculer degisince (olcule) bos birakilir ve yeniden kurulur.
+   Kovalar burada DEGIL: carpinca ziplayip parliyorlar. */
+function sabitCiz() {
+  if (!sabitKatman) {
+    sabitKatman = document.createElement('canvas');
+    sabitKatman.width = tuval.width;
+    sabitKatman.height = tuval.height;
+    const c = sabitKatman.getContext('2d');
+    c.setTransform(tuval.width / G, 0, 0, tuval.height / Y, 0, 0);
+    zeminCiz(c);
+    civileriCiz(c);
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(sabitKatman, 0, 0);
+  ctx.restore();
+}
+
+function kivilcimlariCiz() {
+  const r = Math.max(2.4, Math.min(4.6, adim * 0.12));
   /* Kivilcimlar civilerin USTUNDE: carpma ani gorunur kalsin. */
   for (const k of kivilcimlar) {
     const kalan = 1 - k.yas / k.omur;

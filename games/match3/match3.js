@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v310';
-import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v310';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v310';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v310';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v310';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
+import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v324';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
+import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v324';
 
 const GAME_ID = 'match3';
 const SIZE = 8;
@@ -341,6 +341,12 @@ async function shuffleBoard() {
 function startTimer() {
   started = true;
   timer = setInterval(() => {
+    /* Sure YALNIZCA oyuncu oynayabiliyorken akar. Eskiden "Yeni oyun?"
+       penceresi acikken ve Telegram arka plana alininca da sayiyordu;
+       pencereyi okuyan ya da bir mesaja bakan oyuncu saniye kaybediyor,
+       pencere acikken sure biterse oyun onun cevabini beklemeden
+       kapaniyordu. Snake/Coin Drop/Wheel Rush ayni yerde zaten duruyor. */
+    if (onayAcik() || document.hidden) return;
     timeLeft--;
     updateHud();
     persist();
