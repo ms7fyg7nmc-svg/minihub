@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
-import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v331';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v332';
+import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v332';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v332';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v332';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v332';
 
 const GAME_ID = 'blockblast';
 const SIZE = 8;
@@ -317,7 +317,10 @@ function renderTray() {
 
     const el = document.createElement('div');
     el.className = 'piece';
-    el.style.gridTemplateColumns = `repeat(${piece.w}, 14px)`;
+    /* Kare boyu parcanin uzun kenarina gore: tepsiye sigan en buyuk. */
+    const pc = { 1: 22, 2: 22, 3: 20, 4: 16, 5: 14 }[Math.max(piece.w, piece.h)] || 14;
+    el.style.setProperty('--pc', `${pc}px`);
+    el.style.gridTemplateColumns = `repeat(${piece.w}, ${pc}px)`;
 
     for (let r = 0; r < piece.h; r++) {
       for (let c = 0; c < piece.w; c++) {

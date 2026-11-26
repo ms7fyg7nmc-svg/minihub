@@ -2,20 +2,21 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="surum" content="331">
+  <meta name="surum" content="332">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Şanslı Çiviler</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <!-- ON YUKLEME: otomatik uretildi, elle duzenleme (node on-yukle.mjs) -->
-  <link rel="modulepreload" href="civi.js?v331">
-  <link rel="modulepreload" href="../../js/audio.js?v331">
-  <link rel="modulepreload" href="../../js/fis.js?v331">
-  <link rel="modulepreload" href="../../js/guncel.js?v331">
-  <link rel="modulepreload" href="../../js/i18n-hook.js?v331">
-  <link rel="modulepreload" href="../../js/i18n.js?v331">
-  <link rel="modulepreload" href="../../js/tg.js?v331">
-  <link rel="modulepreload" href="./oran.js?v331">
+  <link rel="modulepreload" href="civi.js?v332">
+  <link rel="modulepreload" href="../../js/audio.js?v332">
+  <link rel="modulepreload" href="../../js/fis.js?v332">
+  <link rel="modulepreload" href="../../js/guncel.js?v332">
+  <link rel="modulepreload" href="../../js/i18n-hook.js?v332">
+  <link rel="modulepreload" href="../../js/i18n.js?v332">
+  <link rel="modulepreload" href="../../js/store.js?v332">
+  <link rel="modulepreload" href="../../js/tg.js?v332">
+  <link rel="modulepreload" href="./oran.js?v332">
   <!-- /ON YUKLEME -->
   <script>
     /* Uygulama dogrudan bu oyun sayfasinda acildiysa once hub'i goster.
@@ -24,10 +25,12 @@
       if (sessionStorage.getItem('mh_hub_open') !== '1') location.replace('../../index.html');
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="../../css/style.css?v331">
-  <link rel="stylesheet" href="../../css/game.css?v331">
-  <link rel="stylesheet" href="civi.css?v331">
-  <link rel="stylesheet" href="../../css/cerceve.css?v331">
+  <link rel="stylesheet" href="../../css/style.css?v332">
+  <link rel="stylesheet" href="../../css/game.css?v332">
+  <link rel="stylesheet" href="../../css/fis.css?v332">
+  <link rel="stylesheet" href="../../css/sans.css?v332">
+  <link rel="stylesheet" href="civi.css?v332">
+  <link rel="stylesheet" href="../../css/cerceve.css?v332">
 </head>
 <body class="game" data-i18n-title="title">
   <div class="app game-app">
@@ -38,7 +41,7 @@
         <p class="game-sub" data-i18n="subtitle">Topu bırak, kovayı bekle</p>
       </div>
       <div class="head-right">
-        <div class="scores">
+        <div class="scores" id="scores">
           <div class="score-box">
             <span data-i18n="best">EN BÜYÜK</span>
             <strong id="best">0</strong>
@@ -47,29 +50,26 @@
       </div>
     </header>
 
-    <!-- Son on turun carpanlari. Bilgi amacli: oyuncu dagilimi kendi
-         gorebilsin. Hicbir sey ongormuyor, her tur bagimsiz. -->
+    <!-- Son atislarin carpanlari. Bilgi amacli: her atis bagimsiz. -->
     <div class="sans-serit">
-      <div class="gecmis" id="gecmis"></div>
-      <button class="fair-btn" id="fair" type="button" aria-label="Nasıl çalışıyor?">?</button>
+      <div class="gecmis" id="gecmis"><span class="gecmis-bos" data-i18n="son">Son atışlar</span></div>
+      <button class="fair-btn" id="fair" type="button" aria-label="?">?</button>
     </div>
 
     <div class="game-mid">
-      <div class="board-wrap">
-        <div class="civi-stage cerceveli cerceve-duz" id="stage">
-          <canvas id="tuval"></canvas>
+      <div class="sans-sahne cerceveli cerceve-duz" id="stage">
+        <canvas id="tuval"></canvas>
 
-          <div class="overlay" id="overlay" hidden>
-            <i class="overlay-ikon" id="overlay-ikon" aria-hidden="true"></i>
-            <h2 id="overlay-title"></h2>
-            <p id="overlay-text"></p>
-            <button class="btn primary" id="overlay-btn"></button>
-          </div>
+        <div class="overlay" id="overlay" hidden>
+          <i class="overlay-ikon" id="overlay-ikon" aria-hidden="true"></i>
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-text"></p>
+          <button class="btn primary" id="overlay-btn"></button>
         </div>
       </div>
     </div>
 
-    <p class="hint" data-i18n="hint">Bahsini seç, topu bırak. Top kendi yolunu kendi buluyor.</p>
+    <p class="hint" data-i18n="hint">Bahsini seç, topu bırak. Her sıra bir yazı-tura.</p>
 
     <div class="bahis-satir">
       <span class="bahis-etiket" data-i18n="bet">BAHİS</span>
@@ -77,8 +77,7 @@
     </div>
 
     <div class="controls">
-      <button class="btn primary" id="drop" data-i18n="drop">Bırak</button>
-      <button class="btn" id="refill" data-i18n="refill" hidden>Fiş yükle</button>
+      <button class="btn primary ana-btn" id="drop" data-i18n="drop">Bırak</button>
       <a class="btn" href="../../index.html" id="back-link" data-i18n="backToHub">Hub'a dön</a>
     </div>
 
@@ -86,6 +85,6 @@
 
   </div>
 
-  <script type="module" src="civi.js?v331"></script>
+  <script type="module" src="civi.js?v332"></script>
 </body>
 </html>

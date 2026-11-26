@@ -46,3 +46,12 @@ dokuyu bozardı.
 Kaya türünün rengi (`TUR_RENGI`) kalasın üstüne `multiply` ile
 basılıyor. Düz kaya hiç boyanmıyor — ahşap kendi rengiyle kalıyor ki
 diğer türler ona göre ayrışsın.
+
+## 26 Kasim 2026 — Scenario uretimi
+
+Hub'daki oyun karesiyle (assets/game-tile/ilkucus.webp) ayni dunya olsun diye
+o kare stil referansi verilerek Scenario'da uretildi. Model: FLUX.2 Klein 9b
+(gorsel basina 1 CU). Arka plan duz gri uretildi, kesim yerelde kodla
+(ucretsiz) yapildi. Ham ciktilar `_kaynak/` icinde (alt cizgili klasor
+GitHub Pages'te yayinlanmaz). Eski Kenney/kod gorselleri silinmedi;
+yeni gorsel yuklenmezse oyun onlara/kod cizimine geri donuyor.

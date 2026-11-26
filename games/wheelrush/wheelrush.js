@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
-import { submitScore, getBest } from '../../js/store.js?v331';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
-import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v331';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v332';
+import { submitScore, getBest } from '../../js/store.js?v332';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v332';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v332';
+import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v332';
 
 const GAME_ID = 'wheelrush';
 /* Skor = mesafe/10 + coin*15 - iyi bir kosu ~150-450 arasi cikiyor.

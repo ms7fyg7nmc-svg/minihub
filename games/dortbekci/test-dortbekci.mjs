@@ -7,11 +7,11 @@
  * Her test orijinal Pac-Man'in bir kuralini sinar (kaynak: The Pac-Man
  * Dossier). Calistir:  node games/dortbekci/test-dortbekci.mjs
  */
-import { HARITA, EN, BOY } from './labirent.mjs?v331';
+import { HARITA, EN, BOY } from './labirent.mjs?v332';
 import {
   YONLER, adim, yeniOyun, turBasla, hedefKare, bekciYonSec, seviyeAyar,
   tunelMi, GENEL_SINIR, MEYVE_ESIK, MEYVE_YERI, EV, gecilir, SKOR_TAVAN,
-} from './logic.mjs?v331';
+} from './logic.mjs?v332';
 
 let ok = 0, kotu = 0;
 const t = (ad, sart, ek = '') => {

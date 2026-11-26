@@ -1,6 +1,6 @@
 
-import { isTelegramUser, getInitData } from './tg.js?v331';
-import { surumKontrol } from './guncel.js?v331';
+import { isTelegramUser, getInitData } from './tg.js?v332';
+import { surumKontrol } from './guncel.js?v332';
 
 /* Hub ve 12 oyunun hepsi bu modulu yukluyor, o yuzden surum tazeleyici
    buraya bagli: tek yerden hepsini kapsiyor. */
@@ -686,18 +686,29 @@ export async function spinWheel() {
   return sonuc;
 }
 
-export async function spendPoints(amount) {
+/* `opId` disaridan verilebiliyor: fis satin alma gibi "baglanti koptu,
+   tekrar dene" durumunda AYNI kimlikle tekrar gonderilsin ki sunucu
+   ikinci kez kesmesin (bkz. bot/worker.js applyDelta). Baglanti hic
+   kurulamadiysa `ag: true` doner - "parasi yetmedi" ile karismasin. */
+export async function spendPoints(amount, opId = uuid()) {
   const n = Math.max(0, Math.round(Number(amount) || 0));
   const v = await senkron;
   if (!v) return spendPointsYerel(n);
 
-  const sonuc = await sunucuGonder('/api/points/spend', { opId: uuid(), amount: n });
+  const sonuc = await sunucuGonder('/api/points/spend', { opId, amount: n });
   if (!sonuc) {
-    return { ok: false, total: v.points };
+    return { ok: false, ag: true, total: v.points };
   }
   v.points = sonuc.total;
   return sonuc;
 }
+
+/* Kucuk anahtar-deger deposu: yerel + Telegram bulutu (CloudStorage).
+   Sans oyunlarinin fis kasasi bunu kullaniyor; fis artik $MH ile
+   alindigi icin telefon degisince kaybolmamali. */
+export const kvOku = (anahtar) => get(anahtar);
+export const kvYaz = (anahtar, deger) => set(anahtar, deger);
+export { uuid as yeniKimlik };
 
 export async function getBest(game) {
   const v = await senkron;
@@ -834,7 +845,7 @@ const kayitBekleyen = new Map();  /* key -> son state */
    ogrenebiliyoruz - masaustunde hic olmuyor. */
 async function taniYaz(olay, ayrinti) {
   try {
-    const m = await import('./tani.js?v331');
+    const m = await import('./tani.js?v332');
     m.iz(olay, ayrinti);
   } catch { /* tani yoksa sessiz */ }
 }

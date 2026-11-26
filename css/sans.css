@@ -1,0 +1,118 @@
+/* SANS OYUNLARI ORTAK GORUNUMU - Sansli Civiler ve Kamikaze.
+   Iki oyun arasinda gecen oyuncu arayuzu yeniden ogrenmesin diye sahne,
+   son turlar seridi ve bahis satiri tek dosyada. Oyuna ozgu olan
+   (sahne zemini) kendi CSS'inde. */
+
+/* --- Sahne: ortadaki bolumun TAMAMINI kullaniyor ---
+   Eskiden sahne sabit bir orana (3:4, 4:5) ve genislige gore hesaplanan
+   bir tavana kilitliydi; telefonda ust ve altta 60-120 px bos kaliyordu.
+   Artik .game-mid'in yuksekligini dolduruyor, tuval kendi olculerine
+   gore ciziyor. */
+.sans-sahne {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  max-height: 640px;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sans-sahne canvas { display: block; width: 100%; height: 100%; }
+
+/* --- Son turlar seridi --- */
+.sans-serit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.gecmis {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  /* Sagdaki eski turlar kenarda sonumlensin, kesik durmasin. */
+  -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, #000 78%, transparent);
+}
+
+.gecmis-bos {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+
+.gec {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  animation: gec-gir 0.25s ease-out;
+}
+@keyframes gec-gir { from { transform: translateX(-10px); opacity: 0; } }
+.gec.orta { color: #cfd4e8; border-color: rgba(255, 255, 255, 0.18); }
+.gec.buyuk { color: #20130a; background: var(--gold, #f5b942); border-color: rgba(255, 255, 255, 0.3); }
+.gec.kotu { color: #ff9c8d; border-color: rgba(255, 120, 100, 0.25); }
+
+.fair-btn {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* --- Bahis satiri --- */
+.bahis-satir { display: flex; align-items: center; gap: 9px; }
+.bahis-etiket {
+  flex: none;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+}
+.bets { display: flex; gap: 6px; flex: 1; }
+.bet {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.bet.secili {
+  background: var(--gold, #f5b942);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #20130a;
+}
+/* Fisi yetmeyen bahis soluk ama secilebilir: engel ana dugmede. */
+.bet.yetersiz { opacity: 0.42; }
+.bet.yetersiz.secili { opacity: 0.7; }
+/* Tur surerken bahis degismiyor. */
+.bet.kilit { opacity: 0.35; cursor: default; }
+.bet.kilit.secili { opacity: 0.6; }
+
+/* Ana dugme genis, Hub dugmesi dar: en cok basilan dugme en buyuk. */
+.controls .ana-btn { flex: 1.6; }

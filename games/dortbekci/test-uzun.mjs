@@ -14,8 +14,8 @@
  *   node games/dortbekci/test-uzun.mjs            hizli (8 tohum)
  *   node games/dortbekci/test-uzun.mjs --cok      40 tohum (zorluk olcumu)
  */
-import { HARITA, EN, BOY } from './labirent.mjs?v331';
-import { YONLER, adim, yeniOyun, gecilir, seviyeAyar, SKOR_TAVAN, surekli, EV } from './logic.mjs?v331';
+import { HARITA, EN, BOY } from './labirent.mjs?v332';
+import { YONLER, adim, yeniOyun, gecilir, seviyeAyar, SKOR_TAVAN, surekli, EV } from './logic.mjs?v332';
 
 const COK = process.argv.includes('--cok');
 const TOHUM_SAYI = COK ? 40 : 8;

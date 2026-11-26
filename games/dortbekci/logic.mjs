@@ -17,7 +17,7 @@
  * (1. seviyede Pac-Man %80 = 5,6 - oyunun eski hissi korunuyor).
  * Zaman milisaniye; adim() 60 fps karesi cinsinden dt alir.
  */
-import { HARITA, EN, BOY, TUNEL_SATIR } from './labirent.mjs?v331';
+import { HARITA, EN, BOY, TUNEL_SATIR } from './labirent.mjs?v332';
 
 export const YONLER = [
   { x: 0, y: -1, ad: 'yukari' },

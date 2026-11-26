@@ -35,7 +35,19 @@
   transition: background-color 0.12s ease, transform 0.12s ease;
 }
 
-.sq.filled { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+/* PARLAK BLOK (hub karesindeki gibi): renk satir ici geliyor, ustune
+   isik/golge katmani biniyor. Duz renkli kareler kartondan kesilmis gibi
+   duruyordu. Ayni katman tepsideki parcalarda ve suruklenen kopyada. */
+.sq.filled, .piece .pc[style*="background"], .ghost .pc:not(.empty) {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.1) 38%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.16) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.24),
+    inset 2px 0 0 rgba(255, 255, 255, 0.12),
+    inset -2px 0 0 rgba(0, 0, 0, 0.1),
+    0 2px 3px rgba(0, 0, 0, 0.28);
+}
 
 /* Parcanin birakilacagi yerin on izlemesi */
 .sq.preview { background: var(--yuzey-guclu); }
@@ -75,7 +87,9 @@
 
 .piece.used { opacity: 0; pointer-events: none; }
 .piece.dragging { opacity: 0.25; }
-.piece .pc { width: 14px; height: 14px; border-radius: 4px; }
+/* Boy parcaya gore JS'ten (--pc): kisa parcalar 22 px, 5 karelik 14 px.
+   Eskiden hepsi 14 px'ti; tepsideki parca bir pul kadar gorunuyordu. */
+.piece .pc { width: var(--pc, 14px); height: var(--pc, 14px); border-radius: calc(var(--pc, 14px) * 0.26); }
 
 /* Parmagin altinda gezen kopya */
 .ghost {
@@ -86,5 +100,5 @@
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
 }
 
-.ghost .pc { border-radius: 6px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+.ghost .pc { border-radius: 6px; }
 .ghost .pc.empty { visibility: hidden; }

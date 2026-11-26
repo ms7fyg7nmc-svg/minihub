@@ -1,0 +1,182 @@
+/* FIS KASASI - sans oyunlarinin ortak parcasi (js/fis.js).
+   Ust seritteki kasa kutusu ve dokununca acilan "Fis kasasi" penceresi. */
+
+/* --- ust seritteki kasa kutusu: dokunulabilir --- */
+.fis-box {
+  font: inherit;
+  color: inherit;
+  border: 1px solid rgba(245, 185, 66, 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fis-box strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--gold, #f5b942);
+}
+.fis-box b { font-weight: inherit; }
+.fis-arti {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--gold, #f5b942);
+  color: #241503;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+.fis-box:active { transform: scale(0.96); }
+
+/* --- pencere --- */
+.fis-perde {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: end center;
+  background: rgba(4, 5, 10, 0.66);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+}
+.fis-perde[hidden] { display: none; }
+
+.fis-kart {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 18px 16px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #232840 0%, #161927 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: fis-gir 0.22s ease-out;
+}
+@keyframes fis-gir { from { transform: translateY(24px); opacity: 0; } }
+
+.fis-kart h2 { margin: 0; font-size: 20px; text-align: center; }
+
+.fis-mevcut {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--gold, #f5b942);
+  font-variant-numeric: tabular-nums;
+}
+/* Jeton: kodla cizilmis kucuk bir fis (dis halka + kesikli kenar). */
+.fis-jeton {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #f7c95a 0 38%, #b8741c 39% 44%, #f7c95a 45% 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.fis-aciklama {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b7bad0;
+  text-align: center;
+}
+
+.fis-bedava {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(78, 203, 139, 0.45);
+  background: rgba(78, 203, 139, 0.12);
+  color: #d8f6e7;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fis-bedava b {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #4ecb8b;
+  color: #072414;
+}
+.fis-bedava:disabled {
+  justify-content: center;
+  border-color: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  color: #8d91a8;
+  font-weight: 600;
+  cursor: default;
+}
+
+.fis-paketler {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.fis-paket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 185, 66, 0.35);
+  background: rgba(245, 185, 66, 0.08);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+/* "10.000 fis" dar telefonda iki satira kiriliyordu: tek satir, punto
+   ekrana gore. */
+.fis-paket b {
+  font-size: clamp(12px, 3.5vw, 14px);
+  font-weight: 800;
+  color: var(--gold, #f5b942);
+  white-space: nowrap;
+}
+.fis-paket span { font-size: 12px; color: #cfd3e6; white-space: nowrap; }
+.fis-paket .mh-icon { width: 13px; height: 13px; }
+.fis-paket.yetmez { opacity: 0.45; }
+.fis-paket:disabled { cursor: default; }
+.fis-paket.bekliyor { animation: fis-nabiz 0.8s ease-in-out infinite; }
+@keyframes fis-nabiz { 50% { opacity: 0.5; } }
+
+.fis-bakiye {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: #9da1b8;
+}
+.fis-bakiye .mh-icon, .fis-durum .mh-icon, .fis-aciklama .mh-icon { width: 13px; height: 13px; }
+
+.fis-durum {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fis-durum.iyi { background: rgba(78, 203, 139, 0.15); color: #8ff0bd; }
+.fis-durum.kotu { background: rgba(255, 107, 107, 0.14); color: #ff9c9c; }
+
+.fis-kapat { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fis-kart, .fis-paket.bekliyor { animation: none; }
+}

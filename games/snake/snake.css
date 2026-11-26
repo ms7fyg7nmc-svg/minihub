@@ -41,8 +41,14 @@
 }
 
 /* Pul dokusu: ardisik halkalar birbirinden ayirt edilsin */
-.cell.body.pul-a { background: #58d494; }
-.cell.body.pul-b { background: #349e69; }
+.cell.body.pul-a { background-color: #58d494; }
+.cell.body.pul-b { background-color: #349e69; }
+
+/* PARLAKLIK (hub karesindeki yilan gibi): her halkanin ust kenarinda
+   isik, altinda golge. Renk yukaridaki background-color'dan geliyor. */
+.cell.body, .cell.head {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(0, 0, 0, 0.14) 100%);
+}
 
 /* Halkanin ortasindaki acik leke sirt cizgisi hissi veriyor */
 .cell.body::after {
@@ -72,7 +78,7 @@
 }
 
 .cell.head {
-  background: #6ee7a8;
+  background-color: #6ee7a8;
   border-radius: 7px;
   box-shadow: 0 0 10px rgba(110, 231, 168, 0.55);
 }
@@ -120,8 +126,23 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #e2544e;
+  /* Parlak meyve: sol ustte isik noktasi, altta koyulasan kirmizi. */
+  background: radial-gradient(circle at 34% 30%, #ffd2c8 0 14%, #ff6a5c 34%, #d4322d 72%, #9e1f1c 100%);
+  box-shadow: 0 0 8px rgba(255, 90, 80, 0.55);
   animation: food-pulse 1.1s ease-in-out infinite;
+}
+
+/* Kucuk yaprak: yem bir nokta degil, meyve gibi okunsun. Altin yemde yok. */
+.cell.food:not(.gold)::after {
+  content: '';
+  position: absolute;
+  top: -8%;
+  right: 12%;
+  width: 34%;
+  height: 22%;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #8fe07a, #3d9a3f);
+  transform: rotate(-18deg);
 }
 
 @keyframes food-pulse {

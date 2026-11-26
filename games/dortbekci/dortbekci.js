@@ -1,13 +1,13 @@
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
-import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v331';
-import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v331';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
-import { HARITA, EN, BOY } from './labirent.mjs?v331';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v332';
+import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v332';
+import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v332';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v332';
+import { HARITA, EN, BOY } from './labirent.mjs?v332';
 /* BUTUN KURALLAR logic.mjs'te (orijinal Pac-Man kurallari, kaynak The
    Pac-Man Dossier). Bu dosya yalnizca girdiyi verir, olaylari ses /
    titresim / ekrana cevirir ve cizer. Test (test-dortbekci.mjs) ayni
    motoru calistirir; kopya kural TUTULMAZ. */
-import { YONLER, adim, yeniOyun as motorYeni, surekli, gecilir as gecilirMi } from './logic.mjs?v331';
+import { YONLER, adim, yeniOyun as motorYeni, surekli, gecilir as gecilirMi } from './logic.mjs?v332';
 
 const GAME_ID = 'dortbekci';
 const POINTS_DIVISOR = 30;           /* sunucuyla ayni (bot/worker.js OYUN_ODEME) */

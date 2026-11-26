@@ -1,10 +1,10 @@
 
-import { loadState, saveState } from '../../js/store.js?v331';
+import { loadState, saveState } from '../../js/store.js?v332';
 import { KILITLI_HUCRELER, EN_UST_YUMURTA, EN_UST_SANDIK, YUVA_TAVANI,
          GENISLEME_N, GENISLEME_KILITLERI, GENISLEME_YUVA,
-         YUMURTA } from './ekonomi.js?v331';
-import { CONFIG, eskiToplamHarcama } from './config.js?v331';
-import { turCek, turBul } from './turler.js?v331';
+         YUMURTA } from './ekonomi.js?v332';
+import { CONFIG, eskiToplamHarcama } from './config.js?v332';
+import { turCek, turBul } from './turler.js?v332';
 
 const OYUN_ID = 'dragon';
 const SURUM = 7;

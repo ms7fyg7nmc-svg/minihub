@@ -250,3 +250,16 @@
   to { opacity: 0; transform: translate(-50%, -160%); }
 }
 
+/* EN DAR TELEFONLAR (<=360 px). Uc skor kutusu + ses dugmesi olan
+   oyunlarda baslik heceden bolunuyordu ("Tow/er", "Kamika/ze"), alt
+   baslik uc satira iniyor, "Hub'a don" iki satir oluyordu. Kutular
+   sikilasiyor, alt baslik gizleniyor. Butun oyunlar icin. */
+@media (max-width: 360px) {
+  .game-sub { display: none; }
+  .head-right { gap: 5px; }
+  .scores { gap: 4px; }
+  .score-box { min-width: 0; padding: 6px 7px; }
+  .score-box strong { font-size: 15px; }
+  .sound-toggle { width: 30px; height: 30px; }
+  .controls .btn { font-size: 14px; white-space: nowrap; }
+}

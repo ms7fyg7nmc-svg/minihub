@@ -32,7 +32,13 @@
   background-size: 70% 70%;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 6px 14px rgba(0, 0, 0, 0.35);
+  /* Kabartma (hub karesi gibi): ustte isik kenari, altta golge. Ic
+     golge oldugu icin ikona dokunmuyor; .locked filtresi bunu da kartiyor. */
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
+    0 3px 0 rgba(0, 0, 0, 0.28),
+    0 6px 14px rgba(0, 0, 0, 0.35);
   transition: transform 0.12s ease, filter 0.12s ease, opacity 0.16s ease;
 }
 
