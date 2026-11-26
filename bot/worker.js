@@ -898,6 +898,15 @@ const PROMO_KODLARI = {
   },
 };
 
+/* SURESIZ VARLIK KODLARI SAHIBE KILITLI (26 Kasim 2026). Depo herkese
+   acik ve bu tablo orada okunuyor: "oyuncu basina bir kez" bile olsa
+   herkes 210.000 $MH ve bir yigin yumurta alabiliyordu (o gune kadar
+   sahip disinda kullanan olmamisti). Herkese acik kod artik yalnizca
+   SURELI kampanya kodu olabilir (gun > 0); sureti olmayan her kod
+   sahibe kilitli. Baskasi denerse kodun varligini sizdirmayan ayni
+   'gecersiz' cevabini aliyor (bkz. handlePromo). */
+for (const kod of Object.values(PROMO_KODLARI)) if (!kod.gun) kod.sahip = true;
+
 /* Oyuncunun yazdigi seyi kod listesine uyduruyoruz: bosluklar atiliyor,
    buyuk harfe ceviriliyor. "di yumurta 8" ile "DI-YUMURTA-8" ayni sey -
    telefonda yazarken tire koymak zor. */
@@ -1177,7 +1186,9 @@ async function handleSync(env, playerId, body, ad) {
       // best_* skorlar da mevcut oyuncularin senkron yolundaki gibi tavana
       // kirpiliyor - aksi halde ilk senkron devasa/sacma bir rekoru oldugu
       // gibi kaydediyordu (points alaninin aksine buraya kirpma yoktu).
-      const toWrite = key.startsWith('best_') ? guvenliSayi(value, MAX_BEST_SCORE) : value;
+      /* Rekor OYUNUN KENDI tavanina kirpiliyor (genel 10M degil): yoksa
+         telefondaki eski/uydurma rekor senkronla geri yaziliyordu. */
+      const toWrite = key.startsWith('best_') ? guvenliSayi(value, oyunTavani(key.slice(5))) : value;
       const json = JSON.stringify(toWrite);
       if (json.length > MAX_STATE_BYTES) continue;
       stmts.push(env.DB.prepare(
@@ -1200,7 +1211,8 @@ async function handleSync(env, playerId, body, ad) {
     const stmts = [];
     for (const [key, value] of Object.entries(gelenState)) {
       if (!key.startsWith('best_') || !gecerliVeriAnahtari(key)) continue;
-      const skor = guvenliSayi(value, MAX_BEST_SCORE);
+      /* Oyunun kendi tavani (bkz. yukaridaki yeni oyuncu yolu). */
+      const skor = guvenliSayi(value, oyunTavani(key.slice(5)));
       stmts.push(env.DB.prepare(
         `INSERT INTO player_data (player_id, key, value, updated_at)
          VALUES (?, ?, ?, ?)
@@ -2286,7 +2298,10 @@ async function handleApi(request, env, url, ctx) {
         return json({ error: 'bulunamadi' }, 404);
     }
   } catch (err) {
-    return json({ error: 'sunucu hatasi', detail: String(err?.message || err) }, 500);
+    /* Ayrinti YANITA YAZILMIYOR (ic hata metni saldirgana ipucu verir);
+       Cloudflare kaydina dusuyor (wrangler tail). */
+    console.error('api hatasi', url.pathname, err?.stack || err);
+    return json({ error: 'sunucu hatasi' }, 500);
   }
 }
 

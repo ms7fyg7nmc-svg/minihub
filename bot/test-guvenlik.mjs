@@ -171,7 +171,8 @@ r = await api(env3b, 'sync', {
   initData: id3b, points: 0,
   state: { best_2048: 999999999, state_dragon: { dragons: [{ level: 99 }], owned: { color: ['celestial'] }, ownedIslands: ['kingdom'] } },
 });
-check('ilk senkronda gelen sahte rekor de tavana kirpiliyor', r.state?.best_2048 === 10000000, `-> ${r.state?.best_2048}`);
+/* 26 Kasim 2026'dan beri OYUNUN tavanina (2048: 300.000), genel 10M'ye degil. */
+check('ilk senkronda gelen sahte rekor de oyun tavanina kirpiliyor', r.state?.best_2048 === 300000, `-> ${r.state?.best_2048}`);
 const tabanSatir3b = DB3b.prepare("SELECT value FROM player_data WHERE player_id = ? AND key = 'dragon_taban'").bind('334').first();
 check('ilk senkrondaki ejderha iddiasi hemen taban olarak kilitleniyor', !!tabanSatir3b, `-> ${JSON.stringify(tabanSatir3b)}`);
 r = await api(env3b, 'state', { initData: id3b, game: 'dragon',
@@ -929,18 +930,19 @@ await api(envP, 'sync', { initData: idSahipP, points: 0, state: {} });
 check('promo: bilinmeyen kod reddediliyor',
       (await api(envP, 'promo', { initData: idYabanci, kod: 'UYDURMA-KOD' })).reason === 'gecersiz');
 
-/* Varlik kodlari HERKESE ACIK - sahibi olmayan bir hesapta da calisiyor. */
-const y1 = await api(envP, 'promo', { initData: idYabanci, kod: 'MH-COIN-100K' });
-check('promo: varlik kodu herkeste calisiyor', y1.ok === true, `-> ${JSON.stringify(y1)}`);
-const yabanciPuan = DBP.prepare('SELECT points FROM players WHERE id = ?').bind('9500').first().points;
-check('promo: kod puani gercekten yazdi (100000)', yabanciPuan === 100000, `-> ${yabanciPuan}`);
+/* Depo herkese acik: SURESIZ her kod sahibe kilitli olmali. Herkese acik
+   kod yalnizca sureli kampanya kodu olabilir. */
+const kilitsiz = Object.entries(PROMO_KODLARI).filter(([, k]) => !k.gun && !k.sahip);
+check('promo: suresiz kodlarin hepsi sahibe kilitli',
+      kilitsiz.length === 0, `-> ${kilitsiz.map(([a]) => a).join(', ')}`);
 
-/* ...ama oyuncu basina BIR KEZ. Sizan bir kodun zarari boylece sinirli. */
-const y2 = await api(envP, 'promo', { initData: idYabanci, kod: 'mh coin 100k' });   /* normalize */
-const yabanciPuan2 = DBP.prepare('SELECT points FROM players WHERE id = ?').bind('9500').first().points;
-check('promo: ayni kod ikinci kez calismiyor',
-      y2.ok === false && y2.reason === 'kullanilmis', `-> ${JSON.stringify(y2)}`);
-check('promo: ikinci deneme puan eklemedi', yabanciPuan2 === 100000, `-> ${yabanciPuan2}`);
+/* Varlik kodu baskasinda CALISMIYOR ve varligini sizdirmiyor. */
+const y1 = await api(envP, 'promo', { initData: idYabanci, kod: 'MH-COIN-100K' });
+check('promo: varlik kodu baskasinda gecersiz', y1.ok === false && y1.reason === 'gecersiz', `-> ${JSON.stringify(y1)}`);
+const yabanciPuan = DBP.prepare('SELECT points FROM players WHERE id = ?').bind('9500').first().points;
+check('promo: baskasina puan yazilmadi', yabanciPuan === 0, `-> ${yabanciPuan}`);
+const y2 = await api(envP, 'promo', { initData: idYabanci, kod: 'di hepsi' });
+check('promo: DI-HEPSI de baskasinda gecersiz', y2.ok === false && y2.reason === 'gecersiz', `-> ${JSON.stringify(y2)}`);
 
 /* SAHIP ISTISNASI: kodlari o tanimliyor, test ederken tekrar tekrar
    kullanabilmeli. */
@@ -991,6 +993,19 @@ if (acikAd) {
 }
 
 
+/* SENKRONDA REKOR OYUNUN TAVANINA KIRPILIYOR (26 Kasim 2026). Eskiden
+   genel 10M siniri vardi: telefondaki eski/uydurma rekor (Triple Tile'da
+   280.890, tavan 3.600) her acilista geri yaziliyordu. */
+{
+  const idRekor = signedInitData(9600);
+  await api(envP, 'sync', { initData: idRekor, points: 0, state: { best_tripletile: 999999 } });   /* yeni oyuncu yolu */
+  const r1 = DBP.prepare('SELECT value FROM player_data WHERE player_id = ? AND key = ?').bind('9600', 'best_tripletile').first();
+  check('rekor: yeni oyuncunun senkronu oyun tavanina kirpiliyor (3600)', r1 && Number(JSON.parse(r1.value)) === 3600, `-> ${r1?.value}`);
+  await api(envP, 'sync', { initData: idRekor, points: 0, state: { best_tripletile: 888888 } });   /* mevcut oyuncu yolu */
+  const r2 = DBP.prepare('SELECT value FROM player_data WHERE player_id = ? AND key = ?').bind('9600', 'best_tripletile').first();
+  check('rekor: mevcut oyuncunun senkronu da tavani asamiyor', Number(JSON.parse(r2.value)) === 3600, `-> ${r2?.value}`);
+}
+
 /* Kod kayitlari: kim ne kullandi. Ayri bir tablo yok - spend_log zaten
    tutuyordu, bu okuma yolu. */
 const kayitYabanci = await api(envP, 'promo/kayit', { initData: idYabanci });
@@ -1000,7 +1015,8 @@ check('promo: kod kayitlarini baskasi okuyamiyor',
 const kayit = await api(envP, 'promo/kayit', { initData: idSahipP });
 check('promo: sahip kod kayitlarini okuyabiliyor', kayit.ok === true, `-> ${JSON.stringify(kayit.error)}`);
 check('promo: kayitta kullanan oyuncu ve kod var',
-      kayit.kayitlar.some((k) => k.oyuncu === '9500' && k.kod === 'MH-COIN-100K'),
+      /* Varlik kodlari artik sahibe kilitli: kayittaki kullanim sahibin. */
+      kayit.kayitlar.some((k) => k.oyuncu === SAHIP && k.kod === 'MH-COIN-10K'),
       `-> ${JSON.stringify(kayit.kayitlar.slice(0, 3))}`);
 check('promo: tekrarli kullanim isaretleniyor',
       kayit.kayitlar.filter((k) => k.oyuncu === SAHIP && k.kod === 'MH-COIN-10K').every((k) => k.tekrar === true),
