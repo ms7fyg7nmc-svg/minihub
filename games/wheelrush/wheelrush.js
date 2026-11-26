@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v331';
 
 const GAME_ID = 'wheelrush';
 /* Skor = mesafe/10 + coin*15 - iyi bir kosu ~150-450 arasi cikiyor.
@@ -25,6 +25,7 @@ registerTexts(GAME_ID, {
   yourScore: 'Skorun: {score}',
   newRecord: 'Yeni rekor!',
   earnedPoints: '+{points} $MH kazandın.',
+  devam: 'Devam etmek için dokun',
 });
 
 const LW = 360;  // sanal dunya genisligi
@@ -156,6 +157,9 @@ let bonus = 0;         /* son anda siyrilan engellerden gelen puan */
 let over = true;
 let sonKare = 0;
 let olcek = 1;
+/* Arka plandan donuste arac 480 hizla aninda yeniden kosuyordu; oyuncu
+   ekrana bakmadan carpabiliyordu. Gizlenince durur, dokununca devam. */
+let beklemede = false;
 
 initTelegram();
 applyStaticTexts();
@@ -220,6 +224,7 @@ function startNewGame() {
   flas = 0;
   bonus = 0;
   over = false;
+  beklemede = false;
   sonKare = 0;
   hideOverlay();
   guncelleHud();
@@ -271,6 +276,7 @@ function setLane(target) {
 const controlEl = document.querySelector('.game-mid') || stageEl;
 controlEl.addEventListener('pointerdown', (e) => {
   if (over) return;
+  if (beklemede) { beklemede = false; sonKare = 0; return; }   /* ilk dokunus yalnizca devam ettirir */
   const rect = controlEl.getBoundingClientRect();
   const x = e.clientX - rect.left;
   setLane(x < rect.width / 2 ? lane - 1 : lane + 1);
@@ -350,7 +356,7 @@ function guncelle(dt) {
   if (shake > 0) shake = Math.max(0, shake - dt * 42);
   if (flas > 0) flas = Math.max(0, flas - dt * 2.6);
 
-  if (over) return;
+  if (over || beklemede) return;
 
   speed = Math.min(480, speed + dt * 6.5);
   distance += speed * dt;
@@ -848,6 +854,17 @@ function ciz(dt = 0.016) {
     g.restore();
   }
 
+  if (beklemede && !over) {
+    g.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    g.fillRect(0, LH * 0.42, LW, 70);
+    g.fillStyle = '#ffffff';
+    /* Sanal dunya ekranda ~0,6 kat kuculuyor: 26 birim ~15 px okunuyor. */
+    g.font = '700 26px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(t('devam'), LW / 2, LH * 0.42 + 35);
+  }
+
   g.restore();
 }
 
@@ -861,7 +878,10 @@ function dongu(ts) {
   ciz(dt);
 }
 
-document.addEventListener('visibilitychange', () => { sonKare = 0; });
+document.addEventListener('visibilitychange', () => {
+  sonKare = 0;
+  if (document.hidden && !over) beklemede = true;
+});
 
 olcekle();
 bootstrap();

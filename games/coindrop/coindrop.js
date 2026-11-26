@@ -1,12 +1,12 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
-import { soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
+import { soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
 /* Sesler artik sentezlenmis degil, Dragon Island ornekleri (bkz. ses.js).
    Ses dugmesi ayni sessizlik anahtarini kullandigi icin degismedi. */
-import { SFX } from './ses.js?v324';
-import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v324';
+import { SFX } from './ses.js?v331';
+import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v331';
 
 const GAME_ID = 'coindrop';
 
@@ -203,6 +203,7 @@ async function bootstrap() {
   const kayit = await loadState(GAME_ID);
   if (kayit && Array.isArray(kayit.coins) && kayit.coins.length) {
     restore(kayit);
+    if (!coins.length) startNewGame();
   } else {
     startNewGame();
   }
@@ -243,11 +244,16 @@ function startNewGame() {
 }
 
 function restore(kayit) {
-  coins = kayit.coins.map(([ti, x, y, vx, vy, a]) => ({
-    id: nextId++, ti, x, y, px: x, py: y, vx, vy, a, yas: 5,
-  }));
+  /* Bozuk/eski kayittaki tek bir gecersiz para (olmayan kademe ya da
+     sayi olmayan konum) once cizimi cokertiyor, NaN ise ayir() uzerinden
+     butun paralara yayiliyordu. Gecersizler atlanir. */
+  coins = kayit.coins
+    .filter((k) => Array.isArray(k) && TIERS[k[0]] && k.slice(1, 6).every(Number.isFinite))
+    .map(([ti, x, y, vx, vy, a]) => ({
+      id: nextId++, ti, x, y, px: x, py: y, vx, vy, a, yas: 5,
+    }));
   score = Number(kayit.score) || 0;
-  sonraki = Number.isInteger(kayit.sonraki) ? kayit.sonraki : yeniKademe();
+  sonraki = Number.isInteger(kayit.sonraki) && TIERS[kayit.sonraki] ? kayit.sonraki : yeniKademe();
   enYuksek = coins.reduce((m, c) => Math.max(m, c.ti), 0);
   over = false;
   hideOverlay();

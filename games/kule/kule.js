@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
 
 const GAME_ID = 'kule';
 

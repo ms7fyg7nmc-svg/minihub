@@ -1,10 +1,10 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { getBest, saveState, loadState, clearState, startRun, finishRunOrLegacy, yerelTohum } from '../../js/store.js?v324';
-import { initLang, t, locale, applyTranslations, mhHtml } from '../../js/i18n.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { SIZE, mulberry32, createBoard, applyMove, isGameOver as boardIsOver, DIR_TO_CODE, CODE_TO_DIR } from './logic.js?v324';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { getBest, saveState, loadState, clearState, startRun, finishRunOrLegacy, yerelTohum } from '../../js/store.js?v331';
+import { initLang, t, locale, applyTranslations, mhHtml } from '../../js/i18n.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { SIZE, mulberry32, createBoard, applyMove, isGameOver as boardIsOver, DIR_TO_CODE, CODE_TO_DIR } from './logic.js?v331';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
 
 const GAME_ID = '2048';
 const POINTS_DIVISOR = 23;
@@ -150,7 +150,9 @@ function restore(saved) {
       score += result.gained;
    }
 
-   won = board.includes(2048);
+   /* Kayitli 'won' da sayilir: 2048 sonradan 4096'ya birlesmisse tahtada
+      2048 kalmiyor ve kutlama perdesi ikinci kez aciliyordu. */
+   won = !!saved.won || board.some((v) => v >= 2048);
    wonShown = won;
    over = false;
    nextId = 1;
@@ -227,7 +229,12 @@ function move(direction) {
    if (won && !wonShown) {
       wonShown = true;
       haptic.success();
-      showOverlay('2048!', t('g2048.wonText'), t('g2048.continue'), hideOverlay, 'tamam');
+      /* 2048'i yapan hamle tahtayi da kilitlemis olabilir: "Devam"dan sonra
+         oyun bitmeli, yoksa oyuncu hicbir hamlesi olmayan tahtada takilir. */
+      showOverlay('2048!', t('g2048.wonText'), t('g2048.continue'), () => {
+         hideOverlay();
+         if (boardIsOver(board)) endGame();
+      }, 'tamam');
    } else if (boardIsOver(board)) {
       endGame();
    }

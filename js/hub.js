@@ -1,20 +1,20 @@
 
-import { initTelegram, getUser, haptic, hideBackButton, isTelegramUser, openShareLink, openInvoice } from './tg.js?v324';
+import { initTelegram, getUser, haptic, hideBackButton, isTelegramUser, openShareLink, openInvoice } from './tg.js?v331';
 import {
    getPoints, getBest, sunucuDurumu,
    getEnergy, getStreak, claimStreak, getSpin, spinWheel, odulDurumu, liderTablosu, refreshDaily,
    referralOzeti, adEnergyRefill, starEnergyInvoiceLink, enerjiBosMu, bakimListesi, bakimOnbellek,
    getGorev, gorevAl, getPartner, partnerAl, partnerBuyukAl, promoKullan, promoKayit, sahipMiyim,
-} from './store.js?v324';
-import { enerjiBosOnayi } from './onay.js?v324';
-import { odulGoster, odulOnYukle } from './odul.js?v324';
-import { initLang, t, locale, applyTranslations, mhHtml } from './i18n.js?v324';
+} from './store.js?v331';
+import { enerjiBosOnayi } from './onay.js?v331';
+import { odulGoster, odulOnYukle } from './odul.js?v331';
+import { initLang, t, locale, applyTranslations, mhHtml } from './i18n.js?v331';
 
 // Adsgram partner panelinde olusturulan "Reward" ad unit'inin Block ID'si.
 const ADSGRAM_BLOCK_ID = '43308';
 
 const BOT_LINK = '';
-import { taniBaslat, iz } from './tani.js?v324';
+import { taniBaslat, iz } from './tani.js?v331';
 
 const BOT_USERNAME = 'minihubgames_bot';
 

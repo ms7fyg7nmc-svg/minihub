@@ -12,3 +12,6 @@ bekci/node_modules/
 bekci/raporlar/
 bekci/goruntuler/
 bekci/package-lock.json
+
+# Silinmek yerine kenara alinan dosyalar (yedek). Yayina gitmez.
+_silinecek/

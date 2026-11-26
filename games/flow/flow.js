@@ -1,10 +1,10 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, saveState, loadState, clearState, spendRestartEnergy, startRun, finishRun, yerelTohum } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { generatePuzzle } from './logic.js?v324';
-import { yenidenKurmaOnayi } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, saveState, loadState, clearState, spendRestartEnergy, startRun, finishRun, yerelTohum } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { generatePuzzle } from './logic.js?v331';
+import { yenidenKurmaOnayi } from '../../js/onay.js?v331';
 
 const GAME_ID = 'flow';
 const POINTS_PER_LEVEL = 48;
@@ -50,6 +50,7 @@ let cellEls = [];
 let drag = null;
 let seed = null;
 let runId = null;
+let baglananlar = [];   /* geri al icin: baglanan renkler, sirayla */
 
 initTelegram();
 applyStaticTexts();
@@ -99,6 +100,7 @@ function restore(saved) {
   seed = saved.seed;
   runId = saved.runId ?? null;
   moves = Number(saved.moves) || 0;
+  baglananlar = [];
 
   const puzzle = generatePuzzle(level, seed);
   size = puzzle.size;
@@ -116,6 +118,7 @@ function goHome() {
 async function buildLevel() {
   moves = 0;
   locked = false;
+  baglananlar = [];
 
   const run = await startRun(GAME_ID);
   if (run) {
@@ -217,7 +220,14 @@ function extendDragTo(cellIndex) {
   if (endpointOwner !== -1 && endpointOwner !== color) return;
 
   if (owner !== -1 && owner !== color) return;
-  if (path.includes(cellIndex)) return;
+  /* Kendi yolunun gerisindeki bir kareye donuldu: yol oraya kadar
+     kisalir (orijinal oyundaki gibi). */
+  const geri = path.indexOf(cellIndex);
+  if (geri !== -1) {
+    paths[color] = path.slice(0, geri + 1);
+    render();
+    return;
+  }
 
   path.push(cellIndex);
   render();
@@ -237,6 +247,8 @@ function endDrag() {
     paths[color] = [path[0]];
   } else {
     moves++;
+    baglananlar = baglananlar.filter((c) => c !== color);
+    baglananlar.push(color);
     haptic.tap();
     SFX.match();
   }
@@ -247,17 +259,26 @@ function endDrag() {
   if (isSolved()) finishLevel();
 }
 
+/* GERI AL son baglanan yolu siler. Eskiden "en uzun tamam yol" siliniyordu
+   ve tamamlik yalnizca ilk uctan ikinciye cizilmis yolda taniniyordu:
+   ters yonde cizilen yol icin dugme hicbir sey yapmiyordu. */
 function undoLast() {
   if (locked) return;
   let target = -1;
-  let maxLen = 0;
-  paths.forEach((p, i) => {
-    const complete = p.length > 1 && p[0] === endpoints[i][0] && p[p.length - 1] === endpoints[i][1];
-    if (complete && p.length > maxLen) { maxLen = p.length; target = i; }
-  });
+  while (baglananlar.length && target === -1) {
+    const c = baglananlar.pop();
+    if (endsMatch(paths[c], c)) target = c;
+  }
+  if (target === -1) {
+    /* Sayfa yeniden acildiysa yigin bos: en uzun tamam yola dus. */
+    let maxLen = 0;
+    paths.forEach((p, i) => {
+      if (endsMatch(p, i) && p.length > maxLen) { maxLen = p.length; target = i; }
+    });
+  }
   if (target === -1) return;
 
-  paths[target] = [endpoints[target][0]];
+  paths[target] = [];
   haptic.tap();
   render();
   persist();
@@ -411,13 +432,43 @@ boardEl.addEventListener('pointerdown', (e) => {
   startDragAt(cellIndex);
 });
 
+/* HIZLI KAYDIRMA: telefon bir karede parmagi birkac kare ilerletebiliyor;
+   komsu olmayan kare yok sayildigi icin cizgi takiliyordu. Parmagin
+   GERCEK izini (onceki konumdan yeni konuma dogru cizgi) ceyrek kare
+   adimlarla tarayip gectigi her kareyi sirayla isliyoruz. Kose
+   kesilirse (capraz gecis) aradaki kareyi uzun eksenden ekliyoruz. */
+let sonNokta = null;
+function kareyeYuru(hedef) {
+  for (let adim = 0; drag && adim < 4; adim++) {
+    const yol = paths[drag.color];
+    const son = yol[yol.length - 1];
+    if (son === hedef || adjacent(son, hedef)) { extendDragTo(hedef); return; }
+    const r = Math.floor(son / size), c = son % size;
+    const dr = Math.floor(hedef / size) - r, dc = (hedef % size) - c;
+    if (Math.abs(dr) + Math.abs(dc) !== 2 || !dr || !dc) return;   /* yalniz capraz kose */
+    const once = yol.length, onceSon = son;
+    extendDragTo(Math.abs(dc) >= Math.abs(dr) ? son + Math.sign(dc) : son + Math.sign(dr) * size);
+    const simdi = drag ? paths[drag.color] : null;
+    if (!simdi || (simdi.length === once && simdi[simdi.length - 1] === onceSon)) return;
+  }
+}
 boardEl.addEventListener('pointermove', (e) => {
   if (!drag) return;
   e.preventDefault();
-  const cellIndex = cellFromPoint(e.clientX, e.clientY);
-  if (cellIndex === -1) return;
-  extendDragTo(cellIndex);
+  const x = e.clientX, y = e.clientY;
+  const bas = sonNokta || { x, y };
+  sonNokta = { x, y };
+  const kare = boardEl.getBoundingClientRect().width / size;
+  const n = Math.max(1, Math.ceil(Math.hypot(x - bas.x, y - bas.y) / (kare / 4)));
+  let onceki = -2;
+  for (let k = 1; k <= n && drag; k++) {
+    const cellIndex = cellFromPoint(bas.x + (x - bas.x) * k / n, bas.y + (y - bas.y) * k / n);
+    if (cellIndex === -1 || cellIndex === onceki) continue;
+    onceki = cellIndex;
+    kareyeYuru(cellIndex);
+  }
 });
+boardEl.addEventListener('pointerdown', (e) => { sonNokta = { x: e.clientX, y: e.clientY }; });
 
 boardEl.addEventListener('pointerup', endDrag);
 boardEl.addEventListener('pointercancel', endDrag);

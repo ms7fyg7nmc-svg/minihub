@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
 
 const GAME_ID = 'blockblast';
 const SIZE = 8;
@@ -94,7 +94,9 @@ async function bootstrap() {
   const saved = await loadState(GAME_ID);
   if (saved && Array.isArray(saved.grid) && saved.grid.length === SIZE * SIZE) {
     grid = saved.grid.map((c) => c || null);
-    tray = (saved.tray || []).map((p) => (p ? makePiece(p.shape, p.color) : null));
+    /* Kayittaki sekil numarasi listede yoksa (liste degisirse) makePiece
+       cokuyor ve oyun hic acilmiyordu: gecersiz parca bos sayilsin. */
+    tray = (saved.tray || []).map((p) => (p && SHAPE_DEFS[p.shape] ? makePiece(p.shape, p.color) : null));
     while (tray.length < 3) tray.push(null);
     score = Number(saved.score) || 0;
     if (tray.every((p) => !p)) refillTray();

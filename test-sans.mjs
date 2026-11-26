@@ -30,10 +30,10 @@
 
 import {
   SATIR, CARPAN, PAY, TOPLAM_YOL, geriOdeme, tur as civiTur,
-} from './games/civi/oran.js?v324';
+} from './games/civi/oran.js?v331';
 import {
   KASA_PAYI, HIZ, TAVAN, dususNoktasi, carpanAt, sureIcin,
-} from './games/kamikaze/oran.js?v324';
+} from './games/kamikaze/oran.js?v331';
 
 /* Kabul bandi. Alt sinir oyuncuyu korur (cok cimri bir oyun), ust
    sinir oyunun kendisini (geri odeme 1'i gecerse fis sonsuza gider ve

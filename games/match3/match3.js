@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v331';
 
 const GAME_ID = 'match3';
 const SIZE = 8;
@@ -104,7 +104,10 @@ async function bootstrap() {
   bestEl.textContent = format(best);
 
   const saved = await loadState(GAME_ID);
-  if (saved && Array.isArray(saved.kinds) && saved.kinds.length === SIZE * SIZE && saved.timeLeft > 0) {
+  /* Gecersiz tas turu (bozuk/eski kayit) cizimde cokertiyordu. */
+  const gecerli = saved && Array.isArray(saved.kinds) && saved.kinds.length === SIZE * SIZE
+    && saved.kinds.every((k) => Number.isInteger(k) && k >= 0 && k < KINDS.length);
+  if (gecerli && saved.timeLeft > 0) {
     score = Number(saved.score) || 0;
     timeLeft = Number(saved.timeLeft);
     board = saved.kinds.map((kind, i) => makeTile(kind, Math.floor(i / SIZE), i % SIZE));
@@ -222,7 +225,7 @@ function hasValidMove() {
 }
 
 async function trySwap(r1, c1, r2, c2) {
-  if (busy || over) return;
+  if (busy || over || timeLeft <= 0) return;
   if (r2 < 0 || r2 >= SIZE || c2 < 0 || c2 >= SIZE) return;
 
   busy = true;
@@ -243,6 +246,7 @@ async function trySwap(r1, c1, r2, c2) {
 
   await resolveCascades();
   busy = false;
+  if (timeLeft <= 0 && !over) endGame();
 }
 
 function swapTiles(r1, c1, r2, c2) {
@@ -347,10 +351,14 @@ function startTimer() {
        pencere acikken sure biterse oyun onun cevabini beklemeden
        kapaniyordu. Snake/Coin Drop/Wheel Rush ayni yerde zaten duruyor. */
     if (onayAcik() || document.hidden) return;
-    timeLeft--;
+    if (timeLeft > 0) timeLeft--;
     updateHud();
     persist();
-    if (timeLeft <= 0) endGame();
+    /* Sure, bir kombo zinciri SURERKEN bittiyse zincir tamamlansin:
+       eskiden oyun hemen kapaniyor, skor gonderiliyor, ama zincir arka
+       planda puan eklemeye devam ediyordu (ekrandaki skor gonderilenden
+       yuksek kaliyor, son kombo kayboluyordu). trySwap bitince kapatir. */
+    if (timeLeft <= 0 && !busy) endGame();
   }, 1000);
 }
 

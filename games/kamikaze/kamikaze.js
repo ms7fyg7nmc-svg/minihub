@@ -27,14 +27,14 @@
    1,00x'te dusme olasiligi %3,9 (U < 0,0396): ucak kalkar kalkmaz
    dusen tur. Bu formulun dogal sonucu, eklenmis bir ceza degil. */
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { surumKontrol } from '../../js/guncel.js?v324';
-import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { surumKontrol } from '../../js/guncel.js?v331';
+import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v331';
 /* Sans matematigi AYRI dosyada (oran.js): tarayiciya dokunmadigi icin
    `node test-sans.mjs` ayni sayilari okuyup kasa payini denetliyor. */
-import { TAVAN, dususNoktasi, carpanAt } from './oran.js?v324';
+import { TAVAN, dususNoktasi, carpanAt } from './oran.js?v331';
 
 const GAME_ID = 'kamikaze';
 

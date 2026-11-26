@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, clearState } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, clearState } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { yarimBirakmaOnayi, onayAcik } from '../../js/onay.js?v331';
 
 const GAME_ID = 'snake';
 const INTRO_SEEN_KEY = 'mh_snake_seen';
@@ -102,9 +102,16 @@ document.getElementById('start-btn').addEventListener('click', () => {
 });
 document.addEventListener('langchange', () => applyStaticTexts());
 
+/* Arka plana atilinca yilan durur. Eskiden geri donuste HEMEN yeniden
+   kosuyordu ve oyuncu ekrana bakmadan duvara carpabiliyordu; artik
+   "Hazir misin?" perdesinde bekliyor (kaydirma ya da dugme devam ettirir). */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopTimer();
-  else if (running && !over) scheduleTick();
+  if (!document.hidden) return;
+  stopTimer();
+  if (running && !over && !gecis) {
+    running = false;
+    startEl.hidden = false;
+  }
 });
 
 document.querySelector('.head-right').insertAdjacentHTML('afterbegin', soundToggleHtml());

@@ -16,14 +16,14 @@
    kendisi. 4096 esit olasi yoldan kacinin hangi kovaya dustugu
    asagida PAY dizisinde yaziyor ve test-sans.mjs bunu dogruluyor. */
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { surumKontrol } from '../../js/guncel.js?v324';
-import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { registerTexts, t, applyStaticTexts } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { surumKontrol } from '../../js/guncel.js?v331';
+import { fisOku, fisEkle, bahisAl, kasaBagla, kasaHtml, BAHISLER } from '../../js/fis.js?v331';
 /* Sans matematigi AYRI dosyada (oran.js): tarayiciya dokunmadigi icin
    `node test-sans.mjs` ayni sayilari okuyup kasa payini denetliyor. */
-import { SATIR, CARPAN, tur as turAt } from './oran.js?v324';
+import { SATIR, CARPAN, tur as turAt } from './oran.js?v331';
 
 const GAME_ID = 'civi';
 
@@ -138,8 +138,22 @@ olcule();
 requestAnimationFrame(dongu);
 
 function eveDon() {
+  havadakileriIndir();
   window.location.href = '../../index.html';
 }
+
+/* HAVADAKI TOPLARIN PARASI KAYBOLMASIN. Bahis top birakilinca dusuluyor,
+   kazanc top kovaya inince ekleniyor (~1,2 sn sonra). Oyuncu arada
+   Hub'a donerse, Telegram'i kapatirsa ya da uygulamayi arka plana atarsa
+   (arka planda animasyon durur, uzun donuste sayfa hub'a yonlenir) o
+   toplarin kazanci HIC eklenmiyordu. Sonuc zaten atilmis: hemen indir. */
+function havadakileriIndir() {
+  const hepsi = toplar;
+  toplar = [];
+  for (const top of hepsi) topIndi(top);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) havadakileriIndir(); });
+addEventListener('pagehide', havadakileriIndir);
 
 function rekorOku() {
   try {

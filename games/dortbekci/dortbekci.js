@@ -1,29 +1,17 @@
-
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
-import { HARITA, EN, BOY, TUNEL_SATIR } from './labirent.mjs?v324';
-/* Hareket ve yapay zeka AYRI dosyada: bu ortamda tarayicida dogru
-   olculemiyor (requestAnimationFrame saniyede 1 kez donuyor), bu
-   yuzden tarayicisiz sabit adimli test ediliyor (test-dortbekci.mjs).
-   Kopyasi burada TUTULMUYOR - tek kaynak logic.mjs. */
-import { YONLER, sar, gecilir, ilerlet, bekciYonSec } from './logic.mjs?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v331';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
+import { HARITA, EN, BOY } from './labirent.mjs?v331';
+/* BUTUN KURALLAR logic.mjs'te (orijinal Pac-Man kurallari, kaynak The
+   Pac-Man Dossier). Bu dosya yalnizca girdiyi verir, olaylari ses /
+   titresim / ekrana cevirir ve cizer. Test (test-dortbekci.mjs) ayni
+   motoru calistirir; kopya kural TUTULMAZ. */
+import { YONLER, adim, yeniOyun as motorYeni, surekli, gecilir as gecilirMi } from './logic.mjs?v331';
 
 const GAME_ID = 'dortbekci';
-const POINTS_DIVISOR = 30;
-const SCORE_CAP = 60000;
-
-const YEM_PUAN = 10, BUYUK_PUAN = 50;
-const BEKCI_PUAN = [200, 400, 800, 1600];   /* ayni korku doneminde ust uste */
-const CAN = 3;
-const KORKU_SURE = 7000;                     /* ms */
-
-/* HIZLAR (kare/saniye cinsinden degil, "kare basina kac kare" oraninda).
-   Orijinal oyunda bekciler oyuncudan BIRAZ yavas; korkunca cok yavas;
-   tunelde yari hiza duser. Oyuncu tunelde yavaslamaz. */
-const HIZ = { oyuncu: 5.6, bekci: 5.0, korkmus: 3.0, tunel: 2.6, donen: 10 };
+const POINTS_DIVISOR = 30;           /* sunucuyla ayni (bot/worker.js OYUN_ODEME) */
+const FLAS_MS = 200;                 /* korku bitmeden yanip sonme yari periyodu */
 
 registerTexts(GAME_ID, {
   title: 'Dört Bekçi',
@@ -41,37 +29,9 @@ registerTexts(GAME_ID, {
   newRecord: 'Yeni rekor!',
   earnedPoints: '+{points} $MH kazandın.',
   basla: 'Başlamak için dokun',
+  devam: 'Devam etmek için dokun',
+  seviye: 'Seviye {n}',
 });
-
-/* ---------- BEKCILER ----------
-   Her bekcinin tek farki HEDEF KARESI. Yol bulma algoritmasi yok:
-   kavsakta dort yone bakip hedefe en yakin olani seciyorlar.
-
-   Sekilleri davranislarini anlatiyor (siluetler bu yuzden farkli):
-     golem   kare, agir     -> dogrudan uzerine gelir
-     orumcek dikenli        -> onunu keser
-     yarasa  kanatli        -> golemin yerine bagli, tahmin edilemez
-     imp     kucuk, urkek   -> yaklasinca kacar
-*/
-/* Dagilma koseleri ACIK karelerde. Once labirentin dis kosesindeydiler
-   (y=0 ve y=BOY-1, yani duvarin ici): bekci oraya hic varamadigi icin
-   kosesinin etrafinda donmek yerine yolda oyalaniyordu. Olculdu: imp
-   kendi kosesine 45 saniyede ancak yaklasabiliyordu. Acik kareye
-   tasinince dordu de kosesine TAM variyor ve orada donuyor. */
-const BEKCILER = [
-  { id: 'golem',   kose: { x: EN - 2, y: 1 },       cikis: 0 },
-  { id: 'orumcek', kose: { x: 1, y: 1 },            cikis: 1200 },
-  { id: 'yarasa',  kose: { x: EN - 2, y: BOY - 2 }, cikis: 4000 },
-  { id: 'imp',     kose: { x: 1, y: BOY - 2 },      cikis: 8000 },
-];
-
-/* Kovala / dagil donemleri. Dagilma, oyuncuya nefes aldiran sey.
-   Mod degisiminde bekciler ZORLA geri doner (kendi istekleriyle donemezler). */
-const DONEMLER = [
-  { mod: 'dagil', sure: 7000 }, { mod: 'kovala', sure: 20000 },
-  { mod: 'dagil', sure: 7000 }, { mod: 'kovala', sure: 20000 },
-  { mod: 'dagil', sure: 5000 }, { mod: 'kovala', sure: Infinity },
-];
 
 const tuval = document.getElementById('tuval');
 const ctx = tuval.getContext('2d');
@@ -85,35 +45,35 @@ const perdeBtn = document.getElementById('overlay-btn');
 const perdeIkon = document.getElementById('overlay-ikon');
 
 let K = 0, OX = 0, OY = 0;      /* kare boyu ve tuval icindeki kayma */
-let harita = [];                 /* yenebilir hucreler: '.', 'o', ' ' */
-let oyuncu = null;
-let bekciler = [];
-let skor = 0, rekor = 0, can = CAN, kalanYem = 0;
-let korkuBitis = 0, yenenBekci = 0;
-let donemNo = 0, donemBitis = 0, mod = 'dagil';
-let bitti = false, durdu = false, basladi = false;
+let d = null;                    /* motor durumu (logic.mjs) */
+let rekor = 0;
+let basladi = false, durdu = false;
 let sonKare = 0;
+let yazilar = [];                /* ucusan puan yazilari: {x, y, metin, bitis} */
+let sabitKatman = null;          /* zemin + duvarlar + kapi; olculer degisince yenilenir */
+let sabitBeyaz = null;           /* ayni katman, BEYAZ duvarlarla (seviye sonu yanip sonmesi) */
+/* Canlandirma: oyun motoru bu sure boyunca durur.
+     bekci  - bekci yenince kisa donma, puan ortada (orijinal ~1 sn)
+     olum   - ejderha donup kuculerek kaybolur, bekciler gizlenir
+     bitti  - ayni canlandirma, sonunda oyun sonu perdesi
+     seviye - bos labirent beyaz-mavi yanip soner */
+let anim = null;
+let yuruAdim = 0;                /* ejderhanin yurudugu yol (zipla/kanat ritmi) */
 
 const gorseller = {};
 const korkmusGorsel = {};
+const flasGorsel = {};
 for (const ad of ['ejderha', 'golem', 'orumcek', 'yarasa', 'imp']) {
   const g = new Image();
-  g.onload = () => { if (ad !== 'ejderha') korkmusGorsel[ad] = korkmusHali(g); };
+  g.onload = () => {
+    if (ad === 'ejderha') return;
+    korkmusGorsel[ad] = korkmusHali(g);
+    flasGorsel[ad] = beyazlat(korkmusGorsel[ad]);
+  };
   g.src = `assets/${ad}-48.webp?v292`;
   gorseller[ad] = g;
 }
 
-/* KORKMUS BEKCI GORSELI - bir kez, yuklenirken hesaplanir.
-
-   Eskiden her karede ctx.filter = 'hue-rotate(185deg) saturate(1.6)
-   brightness(0.85)' kullaniliyordu. Iki sorunu vardi:
-     1. Safari ctx.filter'i ancak 18 surumunde destekledi; daha eski
-        iOS'ta Telegram'in WebView'i satiri yok sayiyor ve korkan bekci
-        NORMAL RENKTE kaliyordu - oyuncu kimi yiyebilecegini goremiyordu.
-     2. Filtre her karede, her bekci icin yeniden hesaplaniyordu.
-   Ayni uc islem burada W3C filtre matrisleriyle (Filter Effects 1,
-   feColorMatrix) piksel piksel uygulaniyor ve sonuc bir tuvalde
-   saklaniyor; ciziminde hicbir filtre kalmiyor. */
 function korkmusHali(img) {
   const c = document.createElement('canvas');
   c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -148,40 +108,69 @@ function korkmusHali(img) {
   return c;
 }
 
+/* Korkunun sonunda bekci BEYAZA yanip soner (orijinaldeki gibi). Eskiden
+   seffaflasiyordu; koyu zeminde "kayboluyor" gibi okunuyordu. */
+function beyazlat(kaynak) {
+  const c = document.createElement('canvas');
+  c.width = kaynak.width; c.height = kaynak.height;
+  const x = c.getContext('2d');
+  x.drawImage(kaynak, 0, 0);
+  x.globalCompositeOperation = 'source-atop';
+  x.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
 initTelegram();
 applyStaticTexts();
 showBackButton(eveDon);
 backToHubOnResume();
-document.querySelector('.head-right').insertAdjacentHTML('afterbegin', soundToggleHtml());
-mountSoundToggle(document.getElementById('sound-toggle'));
+/* SES YOK (21 Kasim, Volkan: "oyunda ses istemiyorum"). Ses dosyasi
+   yuklenmiyor, ses ac/kapa dugmesi de gosterilmiyor; titresim kaliyor. */
 document.addEventListener('langchange', () => applyStaticTexts());
 
 document.getElementById('back-link').addEventListener('click', (e) => { e.preventDefault(); eveDon(); });
 document.getElementById('new-game').addEventListener('click', () => { haptic.tap(); yeniOyun(); });
 perdeBtn.addEventListener('click', () => { haptic.tap(); yeniOyun(); });
 
-/* KONTROL: parmak kaydirma. Dokunulan nokta ile birakilan nokta
-   arasindaki yon, oyuncunun SIRADAKI yonu oluyor; kavsaga gelince
-   uygulaniyor (orijinal oyundaki gibi, "yon kuyrugu"). */
+/* KONTROL: parmak kaydirma. Yon "istek" olarak motora gider; motor geri
+   donusu HER AN, dik donusu kavsaga ceyrek kare kala/gecince uygular. */
 let dokunBas = null;
+const yonVer = (y) => { if (d && !d.bitti) d.oyuncu.istek = y; };
 tuval.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  if (!basladi && !bitti) basladi = true;
+  if (!basladi && d && !d.bitti) basladi = true;
   dokunBas = { x: e.clientX, y: e.clientY };
 });
-tuval.addEventListener('pointerup', (e) => {
+tuval.addEventListener('pointermove', (e) => {
+  /* Parmak kalkmadan da yon degissin: kaydirma 18 px'i gecince hemen. */
   if (!dokunBas) return;
   const dx = e.clientX - dokunBas.x, dy = e.clientY - dokunBas.y;
-  dokunBas = null;
-  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
-  oyuncu.istek = Math.abs(dx) > Math.abs(dy)
-    ? (dx > 0 ? YONLER[3] : YONLER[1])
-    : (dy > 0 ? YONLER[2] : YONLER[0]);
+  if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+  yonVer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? YONLER[3] : YONLER[1]) : (dy > 0 ? YONLER[2] : YONLER[0]));
+  dokunBas = { x: e.clientX, y: e.clientY };
 });
+const birak = () => { dokunBas = null; };
+tuval.addEventListener('pointerup', birak);
+tuval.addEventListener('pointercancel', birak);
 document.addEventListener('keydown', (e) => {
-  if (!basladi && !bitti) basladi = true;
   const m = { ArrowUp: 0, ArrowLeft: 1, ArrowDown: 2, ArrowRight: 3 }[e.code];
-  if (m !== undefined && oyuncu) { e.preventDefault(); oyuncu.istek = YONLER[m]; }
+  if (m === undefined) return;
+  e.preventDefault();
+  if (!basladi && d && !d.bitti) basladi = true;
+  yonVer(YONLER[m]);
+});
+
+/* Gelistirme kancasi: YALNIZCA localhost'ta. Tarayici testleri motor
+   durumuna (korku, gozler, meyve) dogrudan erisip cizimi sinayabilsin.
+   Yayindaki adreste (github.io / Telegram) bu satir hicbir sey yapmaz. */
+if (location.hostname === 'localhost') window.__dortbekci = () => d;
+
+/* Telegram arka plana atilinca ciz dongusu durur; geri donuste oyun
+   kaldigi yerden HEMEN akiyordu ve oyuncu ekrana bakmadan yakalanabiliyordu.
+   Olumden sonraki gibi "dokun, basla" seridinde beklesin. */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && d && !d.bitti && !anim) basladi = false;
 });
 
 addEventListener('resize', olcule);
@@ -191,210 +180,105 @@ yeniOyun();
 requestAnimationFrame(dongu);
 
 async function eveDon() {
-  if (!bitti && basladi && skor > 0) {
+  if (d && !d.bitti && basladi && d.skor > 0) {
     durdu = true;
     const cik = await yarimBirakmaOnayi(t);
     durdu = false;
     if (!cik) { sonKare = performance.now(); return; }
-    await settleAbandonedRun(GAME_ID, skor, Math.floor(skor / POINTS_DIVISOR));
+    await settleAbandonedRun(GAME_ID, d.skor, Math.floor(d.skor / POINTS_DIVISOR));
   }
   window.location.href = '../../index.html';
 }
 
 function olcule() {
-  /* clientWidth/Height kullaniliyor, getBoundingClientRect DEGIL:
-     .cerceveli siniflari 14px'lik bir border-image ekliyor ve rect o
-     cerceveyi DE olcuyor. Tuval boylece her kenardan 14px fazla genis
-     kaliyor, saga kayiyor ve sag kenari cerceve tarafindan kirpiliyordu
-     (Dort Bekci'de labirentin son sutunu gorunmuyordu). clientWidth
-     yalnizca ic alani veriyor. */
+  /* clientWidth/Height: getBoundingClientRect .cerceveli'nin 14 px'lik
+     border-image'ini de olcuyor ve tuval saga kayiyordu. */
   const alan = tuval.parentElement;
   const g = Math.max(220, alan.clientWidth);
   const y = Math.max(260, alan.clientHeight);
   K = Math.floor(Math.min(g / EN, y / BOY));
   OX = Math.round((g - K * EN) / 2);
   OY = Math.round((y - K * BOY) / 2);
-  /* Tavan 2,5 (Coin Drop ve Wheel Rush ile ayni). 3 kat yogunluklu
-     telefonda 3 ile her karede %44 fazla piksel boyaniyordu; 2,5'ta
-     cizgi keskinligi gozle ayirt edilmiyor. */
+  /* Tavan 2,5 (Coin Drop ve Wheel Rush ile ayni). */
   const o = Math.min(2.5, devicePixelRatio || 1);
   tuval.width = Math.round(g * o);
   tuval.height = Math.round(y * o);
   tuval.style.width = g + 'px';
   tuval.style.height = y + 'px';
   ctx.setTransform(o, 0, 0, o, 0, 0);
+  sabitKatman = null; sabitBeyaz = null;
 }
 
-/* ---------- kurulum ---------- */
 function yeniOyun() {
-  harita = HARITA.map((r) => r.split(''));
-  kalanYem = harita.flat().filter((c) => c === '.' || c === 'o').length;
-  skor = 0; can = CAN;
-  bitti = false; durdu = false; basladi = false;
+  d = motorYeni();
+  basladi = false; durdu = false;
+  yazilar = []; anim = null; yuruAdim = 0;
   clearState(GAME_ID);
   perde.hidden = true;
-  turBasla();
   yaz();
   sonKare = performance.now();
 }
 
-/* Can kaybinda veya tur basinda herkes yerine doner; harita (yenen
-   yemler) KORUNUR. */
-function turBasla() {
-  oyuncu = { x: 10, y: 18, yon: YONLER[1], istek: null, ilerleme: 0 };
-  /* Evdeki dort bekci AYRI karelerde duruyor. Once dordu de (10,12)'ye
-     konmustu ve ust uste binip tek yaratik gibi gorunuyorlardi.
-     Ev satiri 12'de 8-12 arasi bos (bkz. labirent.mjs). */
-  const evYerleri = [[9, 12], [10, 12], [11, 12], [10, 13]];
-  bekciler = BEKCILER.map((b, i) => ({
-    ...b,
-    x: evYerleri[i][0], y: evYerleri[i][1],
-    yon: YONLER[0], ilerleme: 0,
-    /* Evden TEK TEK cikiyorlar; dordu birden ciksa ilk saniye bogucu. */
-    evde: true, cikiyor: false, cikisZamani: performance.now() + b.cikis,
-    korkmus: false, donuyor: false,
-  }));
-  donemNo = 0; mod = DONEMLER[0].mod;
-  donemBitis = performance.now() + DONEMLER[0].sure;
-  korkuBitis = 0; yenenBekci = 0;
-}
-
 function yaz() {
-  skorEl.textContent = skor;
-  canEl.textContent = can;
+  skorEl.textContent = d.skor;
+  canEl.textContent = d.can;
 }
 
-/* ---------- hareket ---------- */
-/* ---------- bekci hedefleri ---------- */
 /* ---------- dongu ---------- */
 function dongu(simdi) {
   const dt = Math.min(48, simdi - sonKare) / 16.6667;
   sonKare = simdi;
-  if (!bitti && !durdu && basladi) adim(dt, simdi);
+  if (anim && simdi >= anim.bitis) animBitti();
+  if (d && !d.bitti && !durdu && basladi && !anim) {
+    const once = surekli(d.oyuncu);
+    const olaylar = adim(d, dt);
+    const sonra = surekli(d.oyuncu);
+    const dx = Math.abs(sonra.x - once.x);
+    const yol = Math.hypot(Math.min(dx, EN - dx), sonra.y - once.y);
+    if (yol < 1) yuruAdim += yol;            /* olum/seviye sicramasi sayilmaz */
+    olaylariIsle(olaylar, simdi);
+  }
   ciz(simdi);
   requestAnimationFrame(dongu);
 }
 
-function adim(dt, simdi) {
-  /* mod saati — korku sirasinda DURUYOR */
-  if (!korkuAktif(simdi) && simdi > donemBitis && donemNo < DONEMLER.length - 1) {
-    donemNo++;
-    mod = DONEMLER[donemNo].mod;
-    donemBitis = simdi + DONEMLER[donemNo].sure;
-    /* MOD DEGISIMINDE ZORLA GERI DONUS. Bekciler kendi istekleriyle
-       donemez; donduren tek sey bu. */
-    for (const b of bekciler) if (!b.evde && !b.donuyor) b.yon = { x: -b.yon.x, y: -b.yon.y, ad: 'ters' };
-  }
-  if (korkuBitis && simdi > korkuBitis) {
-    korkuBitis = 0;
-    for (const b of bekciler) b.korkmus = false;
-  }
-
-  /* --- oyuncu --- */
-  /* Yon degisikligi yalnizca kare sinirinda uygulanir; ortasinda
-     degistirmek karakteri yerinden ziplatirdi (konum x + yon*ilerleme). */
-  if (oyuncu.ilerleme === 0 && oyuncu.istek
-      && gecilir(oyuncu.x + oyuncu.istek.x, oyuncu.y + oyuncu.istek.y)) {
-    oyuncu.yon = oyuncu.istek; oyuncu.istek = null;
-  }
-  if (!gecilir(oyuncu.x + oyuncu.yon.x, oyuncu.y + oyuncu.yon.y)) {
-    oyuncu.ilerleme = 0;        /* duvara dayandi, istek bekleniyor */
-  } else if (ilerlet(oyuncu, HIZ.oyuncu, dt)) {
-    oyuncu.ilerleme = 0;        /* kareye tam otur, donus firsati dogsun */
-  }
-
-  /* yem yeme */
-  const c = harita[oyuncu.y]?.[oyuncu.x];
-  if (c === '.' || c === 'o') {
-    harita[oyuncu.y][oyuncu.x] = ' ';
-    kalanYem--;
-    if (c === 'o') {
-      skor += BUYUK_PUAN;
-      korkuBitis = simdi + KORKU_SURE;
-      yenenBekci = 0;
-      for (const b of bekciler) if (!b.donuyor) { b.korkmus = true; b.yon = { x: -b.yon.x, y: -b.yon.y, ad: 'ters' }; }
-      SFX.match(); haptic.success();
-    } else {
-      skor += YEM_PUAN;
-      SFX.pop();
-    }
-    skor = Math.min(SCORE_CAP, skor);
-    yaz();
-    if (kalanYem === 0) { oyunBitti(true); return; }
-  }
-
-  /* --- bekciler --- */
-  for (const b of bekciler) {
-    if (b.evde) {
-      if (simdi >= b.cikisZamani) {
-        b.evde = false; b.cikiyor = true;
-        b.x = 10; b.y = 12; b.ilerleme = 0; b.yon = YONLER[0];
-      }
-      continue;
-    }
-
-    /* EVDEN CIKIS. Bu asamada hedef mantigi KAPALI: bekci duz yukari
-       cikip kapiyi gecer, ancak koridora varinca kovalamaya baslar.
-       Onceden boyle bir asama yoktu ve su oluyordu: bekci kapiya cikiyor,
-       hedefi (kose ya da oyuncu) ASAGIDA oldugu icin hemen geri donuyor,
-       kapi iceriden gecilmedigi icin de bir daha cikamiyordu. Dordu de
-       ev ile kapi arasinda gidip geliyor, oyuncuyu hic kovalamiyordu. */
-    if (b.cikiyor) {
-      b.yon = YONLER[0];
-      if (ilerlet(b, HIZ.bekci, dt)) b.ilerleme = 0;
-      if (b.y <= 10) { b.cikiyor = false; b.yon = YONLER[3]; }
-      continue;
-    }
-    const tunelde = b.y === TUNEL_SATIR;
-    const hiz = b.donuyor ? HIZ.donen : b.korkmus ? HIZ.korkmus : (tunelde ? HIZ.tunel : HIZ.bekci);
-    /* Onundeki kare kapaliysa hemen yeni yon sec. */
-    if (!gecilir(b.x + b.yon.x, b.y + b.yon.y, b.donuyor)) b.yon = bekciYonSec(b, oyuncu, bekciler, mod);
-    if (ilerlet(b, hiz, dt)) {
-      b.ilerleme = 0;              /* kareye tam otur */
-      b.yon = bekciYonSec(b, oyuncu, bekciler, mod);      /* KARAR ANI: her yeni karede yon secilir */
-    }
-    if (b.donuyor && b.x === 10 && b.y >= 12) {
-      b.donuyor = false; b.korkmus = false; b.evde = true;
-      b.x = 10; b.y = 12; b.ilerleme = 0;
-      b.cikisZamani = simdi + 1200;
-    }
-  }
-
-  /* --- carpisma --- */
-  /* Carpisma SUREKLI konuma gore olculuyor, kare esitligine gore degil.
-     Once "ayni karede mi" diye bakiliyordu; karsilikli gelen iki karakter
-     ayni karede HIC bulunmuyor, bir karede yer degistirip birbirinin
-     icinden geciyorlardi. Oyunun kaybetme yolu yoktu: 13 saniye boyunca
-     hic kimildamadan beklendi, dort bekci de etrafta dolasti, can
-     dusmedi. Esik 0,7 kare: carpisma gorulduğu anda tetikleniyor. */
-  const surekli = (v) => ({ x: v.x + v.yon.x * v.ilerleme, y: v.y + v.yon.y * v.ilerleme });
-  const op = surekli(oyuncu);
-  for (const b of bekciler) {
-    if (b.evde || b.donuyor) continue;
-    const bp = surekli(b);
-    /* Tunelde sarma yuzunden bir uctan digerine "uzak" gorunebilir. */
-    const dx = Math.min(Math.abs(bp.x - op.x), EN - Math.abs(bp.x - op.x));
-    if (Math.hypot(dx, bp.y - op.y) > 0.7) continue;
-    if (b.korkmus) {
-      skor = Math.min(SCORE_CAP, skor + BEKCI_PUAN[Math.min(3, yenenBekci++)]);
-      b.donuyor = true; b.korkmus = false;
-      SFX.coin(); haptic.success(); yaz();
-    } else {
-      canKaybi();
-      return;
-    }
-  }
+function animBitti() {
+  const tur = anim.tur;
+  anim = null;
+  if (tur === 'olum' || tur === 'seviye') basladi = false;
+  if (tur === 'bitti') oyunBitti();
 }
 
-const korkuAktif = (simdi) => korkuBitis && simdi < korkuBitis;
-
-function canKaybi() {
-  can--;
+function olaylariIsle(olaylar, simdi) {
+  if (!olaylar.length) return;
+  for (const e of olaylar) {
+    switch (e.tur) {
+      case 'yem': break;
+      case 'buyuk': haptic.success(); break;
+      case 'bekci':
+        haptic.success();
+        anim = { tur: 'bekci', bas: simdi, bitis: simdi + 550, x: e.x, y: e.y, puan: e.puan };
+        yazilar.push({ x: e.x, y: e.y, metin: String(e.puan), bas: simdi, bitis: simdi + 1100 });
+        break;
+      case 'meyve':
+        haptic.success();
+        yazilar.push({ x: e.x, y: e.y, metin: String(e.puan), bas: simdi, bitis: simdi + 1400 });
+        break;
+      case 'ekCan': haptic.success(); break;
+      case 'olum':
+      case 'bitti':
+        haptic.error();
+        yazilar = [];
+        anim = { tur: e.tur, bas: simdi, bitis: simdi + 1500, x: e.x, y: e.y };
+        break;
+      case 'seviye':
+        haptic.success();
+        yazilar = [];
+        anim = { tur: 'seviye', bas: simdi, bitis: simdi + 1800 };
+        break;
+    }
+  }
   yaz();
-  SFX.gameOver(); haptic.error();
-  if (can <= 0) { oyunBitti(false); return; }
-  basladi = false;
-  turBasla();
 }
 
 /* ---------- cizim ---------- */
@@ -422,14 +306,14 @@ const duvarMi = (tx, ty) => HARITA[ty]?.[tx] === '#';
    Her yay tek bir kenarin sorumlulugunda: ust kenar ust iki koseyi,
    alt kenar alt iki koseyi ciziyor. Yoksa her kose iki kez cizilir ve
    hat o noktalarda kalinlasir. */
-function duvarlariCiz() {
+function duvarlariCiz(c, renk = '#4a74d8') {
   const ic = Math.max(1.2, K * 0.2);          /* hattin kutucuk kenarina uzakligi */
   const r = Math.min(ic * 1.7, K * 0.3);      /* kose yaricapi */
 
-  ctx.strokeStyle = '#4a74d8';
-  ctx.lineWidth = Math.max(1.3, K * 0.1);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  c.strokeStyle = renk;
+  c.lineWidth = Math.max(1.3, K * 0.1);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
 
   for (let ty = 0; ty < BOY; ty++) {
     for (let tx = 0; tx < EN; tx++) {
@@ -439,117 +323,252 @@ function duvarlariCiz() {
       const L = duvarMi(tx - 1, ty), R = duvarMi(tx + 1, ty);
       const x0 = px + ic, x1 = px + K - ic, y0 = py + ic, y1 = py + K - ic;
 
-      ctx.beginPath();
+      c.beginPath();
 
       if (!U) {
-        ctx.moveTo(L ? px : x0 + r, y0);
-        ctx.lineTo(R ? px + K : x1 - r, y0);
-        if (!L) { ctx.moveTo(x0 + r, y0); ctx.quadraticCurveTo(x0, y0, x0, y0 + r); }
-        if (!R) { ctx.moveTo(x1 - r, y0); ctx.quadraticCurveTo(x1, y0, x1, y0 + r); }
+        c.moveTo(L ? px : x0 + r, y0);
+        c.lineTo(R ? px + K : x1 - r, y0);
+        if (!L) { c.moveTo(x0 + r, y0); c.quadraticCurveTo(x0, y0, x0, y0 + r); }
+        if (!R) { c.moveTo(x1 - r, y0); c.quadraticCurveTo(x1, y0, x1, y0 + r); }
       }
       if (!D) {
-        ctx.moveTo(L ? px : x0 + r, y1);
-        ctx.lineTo(R ? px + K : x1 - r, y1);
-        if (!L) { ctx.moveTo(x0 + r, y1); ctx.quadraticCurveTo(x0, y1, x0, y1 - r); }
-        if (!R) { ctx.moveTo(x1 - r, y1); ctx.quadraticCurveTo(x1, y1, x1, y1 - r); }
+        c.moveTo(L ? px : x0 + r, y1);
+        c.lineTo(R ? px + K : x1 - r, y1);
+        if (!L) { c.moveTo(x0 + r, y1); c.quadraticCurveTo(x0, y1, x0, y1 - r); }
+        if (!R) { c.moveTo(x1 - r, y1); c.quadraticCurveTo(x1, y1, x1, y1 - r); }
       }
       if (!L) {
-        ctx.moveTo(x0, U ? py : y0 + r);
-        ctx.lineTo(x0, D ? py + K : y1 - r);
+        c.moveTo(x0, U ? py : y0 + r);
+        c.lineTo(x0, D ? py + K : y1 - r);
       }
       if (!R) {
-        ctx.moveTo(x1, U ? py : y0 + r);
-        ctx.lineTo(x1, D ? py + K : y1 - r);
+        c.moveTo(x1, U ? py : y0 + r);
+        c.lineTo(x1, D ? py + K : y1 - r);
       }
 
       /* Ic koseler: iki komsu duvar, capraz komsu bos. Hat kutucugun
          KOSESINDEN donuyor, boylece iki koridor birlesiyor. */
-      if (U && L && !duvarMi(tx - 1, ty - 1)) { ctx.moveTo(px, y0); ctx.quadraticCurveTo(x0, y0, x0, py); }
-      if (U && R && !duvarMi(tx + 1, ty - 1)) { ctx.moveTo(px + K, y0); ctx.quadraticCurveTo(x1, y0, x1, py); }
-      if (D && L && !duvarMi(tx - 1, ty + 1)) { ctx.moveTo(px, y1); ctx.quadraticCurveTo(x0, y1, x0, py + K); }
-      if (D && R && !duvarMi(tx + 1, ty + 1)) { ctx.moveTo(px + K, y1); ctx.quadraticCurveTo(x1, y1, x1, py + K); }
+      if (U && L && !duvarMi(tx - 1, ty - 1)) { c.moveTo(px, y0); c.quadraticCurveTo(x0, y0, x0, py); }
+      if (U && R && !duvarMi(tx + 1, ty - 1)) { c.moveTo(px + K, y0); c.quadraticCurveTo(x1, y0, x1, py); }
+      if (D && L && !duvarMi(tx - 1, ty + 1)) { c.moveTo(px, y1); c.quadraticCurveTo(x0, y1, x0, py + K); }
+      if (D && R && !duvarMi(tx + 1, ty + 1)) { c.moveTo(px + K, y1); c.quadraticCurveTo(x1, y1, x1, py + K); }
 
-      ctx.stroke();
+      c.stroke();
     }
+  }
+}
+
+/* SABIT KATMAN: zemin, duvarlar ve kapi hicbir karede degismiyor.
+   Eskiden her karede ~250 duvar karesinin hatlari bastan ciziliyordu.
+   Bir kez ayri tuvale cizilir, her karede tek drawImage. */
+function sabitKur(renk) {
+  const k = document.createElement('canvas');
+  k.width = tuval.width; k.height = tuval.height;
+  const c = k.getContext('2d');
+  const g = parseFloat(tuval.style.width), y = parseFloat(tuval.style.height);
+  c.setTransform(tuval.width / g, 0, 0, tuval.height / y, 0, 0);
+  c.fillStyle = '#080a12';
+  c.fillRect(0, 0, g, y);
+  duvarlariCiz(c, renk);
+  c.fillStyle = '#6f7fa8';
+  for (let ty = 0; ty < BOY; ty++) for (let tx = 0; tx < EN; tx++) {
+    if (HARITA[ty][tx] === '-') c.fillRect(OX + tx * K + 1, OY + ty * K + K / 2 - 2, K - 2, 3);
+  }
+  return k;
+}
+function sabitCiz(beyaz = false) {
+  if (!sabitKatman) sabitKatman = sabitKur('#4a74d8');
+  if (beyaz && !sabitBeyaz) sabitBeyaz = sabitKur('#f2f4ff');
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(beyaz ? sabitBeyaz : sabitKatman, 0, 0);
+  ctx.restore();
+}
+
+/* Meyve: gorsel dosyasi yok, ilkel sekillerle. Seviyeye gore tur. */
+const MEYVE_RENK = {
+  kiraz: '#e0283c', cilek: '#ee3b4b', seftali: '#f6a25a', elma: '#e2382e',
+  uzum: '#8f5bd6', yildiz: '#f5d142', can: '#f2c230', anahtar: '#9fd3ff',
+};
+function meyveCiz(m, simdi) {
+  /* Kaybolmadan 2 sn once yanip soner */
+  if (m.kalanMs < 2000 && Math.floor(simdi / 150) % 2) return;
+  meyveSekil(m.ad, OX + m.x * K + K / 2, OY + m.y * K + K / 2, K * 0.42);
+}
+function meyveSekil(ad, cx, cy, r) {
+  const m = { ad };
+  ctx.save();
+  ctx.fillStyle = MEYVE_RENK[m.ad] || '#e0283c';
+  ctx.strokeStyle = '#3f8f3a'; ctx.lineWidth = Math.max(1, K * 0.08); ctx.lineCap = 'round';
+  if (m.ad === 'kiraz') {
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.45, cy + r * 0.2); ctx.quadraticCurveTo(cx, cy - r, cx + r * 0.5, cy - r * 0.9);
+    ctx.moveTo(cx + r * 0.4, cy + r * 0.3); ctx.quadraticCurveTo(cx + r * 0.3, cy - r * 0.3, cx + r * 0.5, cy - r * 0.9); ctx.stroke();
+    for (const [ox, oy] of [[-0.45, 0.35], [0.4, 0.45]]) {
+      ctx.beginPath(); ctx.arc(cx + ox * r, cy + oy * r, r * 0.42, 0, 7); ctx.fill();
+    }
+  } else if (m.ad === 'uzum') {
+    for (const [ox, oy] of [[-0.35, -0.2], [0.35, -0.2], [0, 0.15], [-0.35, 0.5], [0.35, 0.5], [0, 0.85]]) {
+      ctx.beginPath(); ctx.arc(cx + ox * r, cy + oy * r - r * 0.2, r * 0.3, 0, 7); ctx.fill();
+    }
+  } else {
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.1, r * 0.78, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.6); ctx.lineTo(cx + r * 0.15, cy - r * 1.0); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath(); ctx.arc(cx - r * 0.2, cy - r * 0.05, r * 0.14, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+/* Yenen bekcinin gozleri: yalnizca iki goz, gittigi yone bakar. */
+function gozCiz(px, py, yon) {
+  const r = K * 0.22, ara = K * 0.26, bak = K * 0.08;
+  for (const s of [-1, 1]) {
+    const gx = px + s * ara, gy = py - K * 0.05;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(gx, gy, r * 0.85, r, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2b48c9';
+    ctx.beginPath(); ctx.arc(gx + yon.x * bak, gy + yon.y * bak, r * 0.5, 0, 7); ctx.fill();
   }
 }
 
 function ciz(simdi) {
   const g = parseFloat(tuval.style.width), y = parseFloat(tuval.style.height);
-  ctx.fillStyle = '#080a12';
-  ctx.fillRect(0, 0, g, y);
+  const seviyeAnim = anim?.tur === 'seviye';
+  const olumAnim = anim?.tur === 'olum' || anim?.tur === 'bitti';
+  /* Seviye sonu: bos labirent 4 kez beyaz-mavi yanip soner (orijinal). */
+  sabitCiz(seviyeAnim && Math.floor((simdi - anim.bas) / 220) % 2 === 1);
+  if (!d) return;
 
-  duvarlariCiz();
-
-  /* yemler ve kapi */
-  for (let ty = 0; ty < BOY; ty++) {
-    for (let tx = 0; tx < EN; tx++) {
-      const c = HARITA[ty][tx];
-      const px = OX + tx * K, py = OY + ty * K;
-      if (c === '-') {
-        ctx.fillStyle = '#6f7fa8';
-        ctx.fillRect(px + 1, py + K / 2 - 2, K - 2, 3);
-      }
-      const h = harita[ty]?.[tx];
-      if (h === '.') {
-        ctx.fillStyle = '#f0c879';
-        ctx.beginPath(); ctx.arc(px + K / 2, py + K / 2, Math.max(1.4, K * 0.11), 0, 7); ctx.fill();
-      } else if (h === 'o') {
-        const nabiz = 1 + Math.sin(simdi / 180) * 0.22;
-        ctx.fillStyle = '#ffd98a';
-        ctx.beginPath(); ctx.arc(px + K / 2, py + K / 2, K * 0.3 * nabiz, 0, 7); ctx.fill();
+  /* yemler (seviye sonunda labirent bos gorunur) */
+  if (!seviyeAnim) {
+    for (let ty = 0; ty < BOY; ty++) {
+      for (let tx = 0; tx < EN; tx++) {
+        const h = d.harita[ty][tx];
+        if (h !== '.' && h !== 'o') continue;
+        const px = OX + tx * K + K / 2, py = OY + ty * K + K / 2;
+        if (h === '.') {
+          ctx.fillStyle = '#f0c879';
+          ctx.beginPath(); ctx.arc(px, py, Math.max(1.4, K * 0.11), 0, 7); ctx.fill();
+        } else if (Math.floor(simdi / 230) % 2 || !basladi) {
+          /* buyuk yem orijinaldeki gibi yanip soner */
+          ctx.fillStyle = '#ffd98a';
+          ctx.beginPath(); ctx.arc(px, py, K * 0.32, 0, 7); ctx.fill();
+        }
       }
     }
   }
 
-  const konum = (v) => ({
-    px: OX + (v.x + v.yon.x * v.ilerleme) * K + K / 2,
-    py: OY + (v.y + v.yon.y * v.ilerleme) * K + K / 2,
-  });
+  if (d.meyve && !anim) meyveCiz(d.meyve, simdi);
 
-  for (const b of bekciler) {
-    const { px, py } = konum(b);
-    const boy = K * 1.5;
+  const konum = (v) => {
+    const s = surekli(v);
+    return { px: OX + s.x * K + K / 2, py: OY + s.y * K + K / 2 };
+  };
+  const boy = K * 1.5;
+  const flasla = d.korkuKalan > 0 && d.korkuKalan < d.ayar.flas * 2 * FLAS_MS
+    && Math.floor(d.korkuKalan / FLAS_MS) % 2 === 1;
+
+  /* --- bekciler: olum ve seviye canlandirmasinda gizli (orijinal) --- */
+  if (!olumAnim && !seviyeAnim) {
+    d.bekciler.forEach((b, i) => {
+      if ((b.durum === 'goz' || b.durum === 'giriyor') && anim?.tur === 'bekci') return;  /* donmada yerinde puan var */
+      const { px, py: py0 } = konum(b);
+      /* Evde asagi yukari sallanir; disarida hafifce suzulur. */
+      const faz = i * 1.7;
+      const py = py0 + (b.durum === 'ev' ? Math.sin(simdi / 170 + faz) * K * 0.22
+        : Math.sin(simdi / 120 + faz) * K * 0.05);
+      if (b.durum === 'goz' || b.durum === 'giriyor') { gozCiz(px, py, b.yon); return; }
+      let gr = gorseller[b.id];
+      if (b.korkmus) gr = (flasla ? flasGorsel[b.id] : korkmusGorsel[b.id]) || gr;
+      if (gr && (gr.width || gr.naturalWidth)) ctx.drawImage(gr, px - boy / 2, py - boy / 2, boy, boy);
+    });
+  }
+
+  /* --- ejderha --- */
+  const gr = gorseller.ejderha;
+  if (gr?.complete && gr.naturalWidth && !seviyeAnim) {
     ctx.save();
-    if (b.donuyor) ctx.globalAlpha = 0.35;
-    else if (b.korkmus) {
-      /* Korku bitmeye yakin yanip sonuyor - oyuncuya uyari. */
-      const kalan = korkuBitis - simdi;
-      ctx.globalAlpha = (kalan < 1800 && Math.floor(simdi / 180) % 2) ? 0.35 : 1;
+    if (olumAnim) {
+      /* Yakalanma: kisa donma, sonra donerek kuculup kaybolur. */
+      const t = Math.min(1, Math.max(0, (simdi - anim.bas - 250) / 1100));
+      ctx.translate(OX + anim.x * K + K / 2, OY + anim.y * K + K / 2);
+      ctx.rotate(t * Math.PI * 4);
+      ctx.scale(1 - t * 0.95, 1 - t * 0.95);
+      ctx.globalAlpha = 1 - t * t;
+    } else {
+      const { px, py } = konum(d.oyuncu);
+      const o = d.oyuncu;
+      const hareketli = basladi && !anim && !d.bitti
+        && (o.ilerleme > 0 || gecilirMi(o.x + o.yon.x, o.y + o.yon.y));
+      /* Yurume: her karede bir kez zipla, kanatlar esner; gidilen yone egil. */
+      const ritim = yuruAdim * Math.PI;
+      const zipla = hareketli ? -Math.abs(Math.sin(ritim)) * K * 0.14 : Math.sin(simdi / 420) * K * 0.03;
+      const egim = hareketli ? o.yon.x * 0.16 : 0;
+      const en = hareketli ? 1 + Math.sin(ritim * 2) * 0.06 : 1;
+      const dikey = hareketli && o.yon.y !== 0;
+      ctx.translate(px, py + zipla);
+      ctx.rotate(egim);
+      ctx.scale(en * (dikey ? 0.94 : 1), dikey ? 1.06 : 1);
     }
-    const gr = gorseller[b.id];
-    const korku = b.korkmus && !b.donuyor ? korkmusGorsel[b.id] : null;
-    if (korku) ctx.drawImage(korku, px - boy / 2, py - boy / 2, boy, boy);
-    else if (gr?.complete && gr.naturalWidth) ctx.drawImage(gr, px - boy / 2, py - boy / 2, boy, boy);
+    ctx.drawImage(gr, -boy / 2, -boy / 2, boy, boy);
     ctx.restore();
   }
 
-  const { px, py } = konum(oyuncu);
-  const boy = K * 1.5;
-  const gr = gorseller.ejderha;
-  if (gr?.complete && gr.naturalWidth) ctx.drawImage(gr, px - boy / 2, py - boy / 2, boy, boy);
+  /* --- ucusan puan yazilari (yukari suzulerek soner) --- */
+  yazilar = yazilar.filter((w) => w.bitis > simdi);
+  ctx.textAlign = 'center';
+  for (const w of yazilar) {
+    const t = (simdi - (w.bas || simdi)) / (w.bitis - (w.bas || simdi));
+    ctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+    ctx.font = `800 ${Math.max(10, K * 0.7)}px system-ui, sans-serif`;
+    const wx = OX + w.x * K + K / 2, wy = OY + w.y * K - K * 0.35 - t * K * 0.8;
+    /* Koyu kenarlik: yazi ejderhanin ya da duvarin ustune binse de okunsun */
+    ctx.lineWidth = Math.max(2.5, K * 0.22); ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(8, 10, 18, 0.92)';
+    ctx.strokeText(w.metin, wx, wy);
+    ctx.fillStyle = '#7fe0ff';
+    ctx.fillText(w.metin, wx, wy);
+  }
+  ctx.globalAlpha = 1;
 
-  if (!basladi && !bitti) {
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.fillRect(0, y * 0.42, g, 42);
-    ctx.fillStyle = '#fff';
-    ctx.font = '600 15px system-ui, sans-serif';
+  /* --- alt serit: yedek canlar (kucuk ejderhalar) ve seviye meyvesi --- */
+  const altY = OY + BOY * K;
+  const bosluk = y - altY;
+  if (bosluk >= K) {
+    const ik = Math.min(K * 1.15, bosluk - 4);
+    const cy = altY + Math.min(bosluk / 2, ik * 0.75);
+    const yedek = Math.max(0, d.can - 1);
+    if (gr?.complete && gr.naturalWidth) {
+      for (let i = 0; i < Math.min(yedek, 6); i++) ctx.drawImage(gr, OX + i * ik * 1.05, cy - ik / 2, ik, ik);
+    }
+    meyveSekil(d.ayar.meyve.ad, OX + EN * K - ik / 2, cy, ik * 0.4);
+  }
+
+  if (!basladi && !d.bitti && !anim) {
+    /* Seridi bekci evinin ALTINA koy (orijinaldeki "READY!" yeri);
+       ortada durunca evdeki bekcileri ortuyordu. */
+    const sy = OY + 13.2 * K;
     ctx.textAlign = 'center';
-    ctx.fillText(t('basla'), g / 2, y * 0.42 + 27);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0, sy, g, 50);
+    ctx.fillStyle = '#ffd98a';
+    ctx.font = '800 14px system-ui, sans-serif';
+    ctx.fillText(t('seviye', { n: d.seviye }), g / 2, sy + 20);
+    ctx.fillStyle = '#fff';
+    ctx.font = '600 14px system-ui, sans-serif';
+    /* Seviyenin ortasinda (olum ya da arka plandan donus) "devam" der. */
+    ctx.fillText(t(d.yenenYem > 0 ? 'devam' : 'basla'), g / 2, sy + 39);
   }
 }
 
 /* ---------- bitis ---------- */
-async function oyunBitti(kazandi) {
-  if (bitti) return;
-  bitti = true;
-  if (kazandi) { SFX.coin(); haptic.success(); }
-
+async function oyunBitti() {
+  const skor = d.skor;
   const kendi = t('yourScore', { score: skor });
-  perdeBaslik.textContent = kazandi ? t('kazandin') : t('gameOver');
+  perdeBaslik.textContent = t('gameOver');
   perdeMetin.textContent = kendi;
   perdeBtn.textContent = t('playAgain');
-  perdeIkon.className = 'overlay-ikon ' + (kazandi ? 'ik-rekor' : 'ik-bitti');
+  perdeIkon.className = 'overlay-ikon ik-bitti';
   perde.hidden = false;
 
   const sonuc = await submitScore(GAME_ID, skor, Math.floor(skor / POINTS_DIVISOR));

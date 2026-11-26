@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, clearState, settleAbandonedRun } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
 
 const GAME_ID = 'ilkucus';
 
@@ -17,6 +17,8 @@ const YATAY_HIZ = 0.26;      /* parmaga yetisme hizi */
 const EJDER = 44;            /* ejderhanin ekrandaki boyu */
 const KAYA_EN = 64, KAYA_BOY = 13;
 const ARALIK_AZ = 58, ARALIK_COK = 104;   /* iki kaya arasi dikey mesafe */
+const ERISIM = 150;          /* iki saglam kaya arasi en cok bu kadar (ziplamadan kisa) */
+let sonSaglamY = -40;
 const METRE = 12;            /* kac piksel = 1 metre (skor birimi) */
 
 /* Ulasilabilirlik kontrolu: ziplamayla cikilan en yuksek mesafe
@@ -37,6 +39,7 @@ registerTexts(GAME_ID, {
   newRecord: 'Yeni rekor!',
   earnedPoints: '+{points} $MH kazandın.',
   basla: 'Başlamak için dokun',
+  devam: 'Devam etmek için dokun',
 });
 
 /* YUKSEKLIK KUSAKLARI — Kule'dekiyle ayni fikir: oyuncu ne kadar
@@ -135,6 +138,12 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowRight') hedefX = Math.min(G, (ejder?.x ?? 0) + 70);
 });
 
+/* Arka plandan donuste oyun hemen akmasin: dusmekte olan ejderha
+   oyuncu ekrana bakmadan kaybedebiliyordu. "Dokun, basla" ile bekler. */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !bitti) basladi = false;
+});
+
 addEventListener('resize', olcule);
 olcule();
 getBest(GAME_ID).then((b) => { rekor = b || 0; bestEl.textContent = rekor; });
@@ -183,6 +192,7 @@ function yeniOyun() {
 
   /* Yuva: en altta genis bir baslangic kayasi, ejderha onun ustunde. */
   kayalar.push({ x: G / 2 - KAYA_EN / 2, y: -40, tur: 'duz', vx: 0 });
+  sonSaglamY = -40;
   ejder = { x: G / 2, y: -40 - EJDER / 2, vy: 0 };
   /* Kamera BASLANGICTA da dogru yerde olmali. Once 0'di: dunya
      koordinati yukari negatif oldugu icin yuva ekranin USTUNDE kaliyordu
@@ -194,7 +204,9 @@ function yeniOyun() {
   let y = -40;
   while (y > -Y * 2) {
     y -= ARALIK_AZ + Math.random() * (ARALIK_COK - ARALIK_AZ);
-    kayalar.push(yeniKaya(y));
+    const k = yeniKaya(y);
+    kayalar.push(k);
+    y = k.y;
   }
   skorYaz();
   sonKare = performance.now();
@@ -209,6 +221,16 @@ function yeniKaya(y) {
   if (m > 90 && z < 0.26) tur = 'kayan';
   else if (m > 220 && z < 0.38) tur = 'kirilgan';
   else if (m > 160 && z > 0.94) tur = 'yay';
+  /* ULASILAMAZ BOSLUK OLMASIN. Ziplama ~171 px (yavas telefonda ~160),
+     kaya arasi en cok 104 px. Kirilgan kaya basilamadigi icin araya
+     girince iki saglam kaya arasi 208 px'e cikabiliyordu: 220 m'den
+     sonra her ~19 kayada bir oyuncu ne yaparsa yapsin dusuyordu.
+     Kural: kirilgan kaya yalnizca son saglam kayaya 92 px'ten yakinsa
+     cikar; ondan sonraki kaya da son saglam kayadan en cok 150 px uzakta
+     olur. Cagiranlar donen kayanin y'sinden devam ediyor. */
+  if (tur === 'kirilgan' && sonSaglamY - y > ERISIM - ARALIK_AZ) tur = 'duz';
+  if (sonSaglamY - y > ERISIM) y = sonSaglamY - ERISIM;   /* kirilganin ardindaki kaya yetisilir yerde */
+  if (tur !== 'kirilgan') sonSaglamY = y;
   return {
     x: Math.random() * (G - KAYA_EN),
     y,
@@ -283,7 +305,9 @@ function adim(dt) {
   let enUst = Math.min(...kayalar.map((k) => k.y));
   while (enUst > kamera - Y) {
     enUst -= ARALIK_AZ + Math.random() * (ARALIK_COK - ARALIK_AZ);
-    kayalar.push(yeniKaya(enUst));
+    const k = yeniKaya(enUst);
+    kayalar.push(k);
+    enUst = k.y;
   }
   kayalar = kayalar.filter((k) => k.y < kamera + Y + 120);
 
@@ -393,7 +417,7 @@ function ciz() {
     ctx.fillStyle = 'rgba(255,255,255,0.80)';
     ctx.font = '600 15px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(t('basla'), G / 2, Y * 0.3);
+    ctx.fillText(t(skor > 0 ? 'devam' : 'basla'), G / 2, Y * 0.3);
   }
 }
 

@@ -10,30 +10,38 @@
  *
  * Satirlar SOLDAN SAGA simetrik. Tunel satirinda (10) iki yan ucu
  * birbirine baglaniyor.
+ *
+ * CIKMAZ SOKAK YOK (21 Kasim). Orijinal Pac-Man'in tasarim kurali bu.
+ * Eski haritada 8 cikmaz vardi: ust ortadaki cikinti, evin ustundeki iki
+ * cep, meyve karesi (10,14), baslangic satirindaki iki cep ve alt iki
+ * kose. Yenen bekcinin gozleri eve en yakin kareyi secerek yururken evin
+ * ustundeki cebe girip cikamiyordu - 888 baslangic durumunun 234'unde
+ * gozler eve HIC varmiyordu (test-uzun.mjs olctu). Oyuncu da ceplere
+ * sikisiyordu. test-dortbekci.mjs artik cikmaz oldugunda basarisiz olur.
  */
 export const HARITA = [
   '#####################',
-  '#........#.#........#',
-  '#o##.###.#.#.###.##o#',
-  '#.##.###.#.#.###.##.#',
+  '#........###........#',
+  '#o##.###.###.###.##o#',
+  '#.##.###.###.###.##.#',
   '#...................#',
   '#.##.#.#######.#.##.#',
   '#....#....#....#....#',
   '####.####.#.####.####',
-  '#......#..#..#......#',
+  '#.........#.........#',
   '#.####.#######.####.#',
   '.....................',
   '#.####.##---##.####.#',
   '#......#     #......#',
   '#.####.#######.####.#',
-  '#........#.#........#',
+  '#...................#',
   '#.##.###.#.#.###.##.#',
   '#o.#.....#.#.....#.o#',
   '##.#.#.###.###.#.#.##',
-  '#....#...#.#...#....#',
+  '#....#.........#....#',
   '#.########.########.#',
   '#...................#',
-  '#.#################.#',
+  '#####################',
   '#####################',
 ];
 

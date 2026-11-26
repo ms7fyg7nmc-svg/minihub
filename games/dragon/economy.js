@@ -1,5 +1,5 @@
 
-import { getPoints, addPoints, spendPoints } from '../../js/store.js?v324';
+import { getPoints, addPoints, spendPoints } from '../../js/store.js?v331';
 
 export const KAYNAKLAR = {
   points: {

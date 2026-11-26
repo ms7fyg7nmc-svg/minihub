@@ -1,9 +1,9 @@
 
-import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v324';
-import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v324';
-import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v324';
-import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v324';
-import { yarimBirakmaOnayi } from '../../js/onay.js?v324';
+import { initTelegram, haptic, showBackButton, backToHubOnResume } from '../../js/tg.js?v331';
+import { submitScore, getBest, saveState, loadState, clearState } from '../../js/store.js?v331';
+import { registerTexts, t, applyStaticTexts, locale, mhHtml } from '../../js/i18n-hook.js?v331';
+import { SFX, soundToggleHtml, mountSoundToggle } from '../../js/audio.js?v331';
+import { yarimBirakmaOnayi } from '../../js/onay.js?v331';
 
 const GAME_ID = 'tripletile';
 const POINTS_DIVISOR = 6;
@@ -153,7 +153,15 @@ async function bootstrap() {
   bestEl.textContent = format(best);
 
   const saved = await loadState(GAME_ID);
-  if (saved && Array.isArray(saved.tiles) && saved.tiles.length) {
+  if (saved && Array.isArray(saved.tiles) && !saved.tiles.length && Number(saved.level) > 0) {
+    /* Eski surumun seviye gecisinde yazdigi bos kayit: o seviye
+       bitmis demek; bonusla bir sonrakine gec. */
+    level = Number(saved.level) || 1;
+    score = Math.min((Number(saved.score) || 0) + LEVEL_BONUS * Math.min(level, BONUS_CAP_LEVEL), SCORE_CAP);
+    level++;
+    buildLevel();
+    updateHud();
+  } else if (saved && Array.isArray(saved.tiles) && saved.tiles.length) {
     score = Number(saved.score) || 0;
     level = Number(saved.level) || 1;
     tiles = saved.tiles.map((tile) => ({ ...tile, id: nextId++, el: null, taken: false }));
@@ -187,7 +195,7 @@ function kindCountFor(levelNo) {
   return Math.min(4 + Math.floor((levelNo - 1) / 3), KINDS.length);
 }
 
-function buildLevel() {
+function buildLevel(ciz = true) {
   const total = tileCountFor(level);
   const kinds = kindCountFor(level);
 
@@ -196,7 +204,7 @@ function buildLevel() {
   slots = [];
   picked = [];
 
-  renderAll();
+  if (ciz) renderAll();
   persist();
 }
 
@@ -340,9 +348,9 @@ async function resolve() {
   renderSlots();
   renderBoard();
   updateHud();
+  if (tiles.every((tile) => tile.taken)) return nextLevel();
   persist();
 
-  if (tiles.every((tile) => tile.taken)) return nextLevel();
   if (slots.length >= SLOTS) return endGame();
 }
 
@@ -377,8 +385,13 @@ async function nextLevel() {
   level++;
   updateHud();
   haptic.success();
+  /* Yeni seviye HEMEN kurulup kaydediliyor, ekrana 0,4 sn sonra
+     ciziliyor. Eskiden kayit bu arada "tas yok" diye yaziliyordu:
+     oyuncu tam o anda cikarsa donuste seviyesi ve skoru sifirlanmis
+     yeni bir oyun aciliyordu. */
+  buildLevel(false);
   await wait(400);
-  buildLevel();
+  renderAll();
   updateHud();
   busy = false;
 }
